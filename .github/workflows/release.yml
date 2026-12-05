@@ -1,0 +1,48 @@
+name: release
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    outputs:
+      released: ${{ steps.release.outputs.release_created }}
+      tag: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@v4
+        with:
+          # Configuration lives in release-please-config.json, committed, so a
+          # manual run behaves exactly like a push.
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+  publish:
+    needs: release
+    if: needs.release.outputs.released == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # OIDC: the registry mints a short-lived token per run
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Publish the released tag, not master: the two can differ once more
+          # commits land between the release PR and its merge.
+          ref: ${{ needs.release.outputs.tag }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          # No registry-url: it writes an .npmrc with
+          # //registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}, and an empty
+          # NODE_AUTH_TOKEN breaks an OIDC publish.
+      - run: npm ci
+      - run: npm test
+      - run: npm publish --access public --provenance

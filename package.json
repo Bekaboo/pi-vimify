@@ -1,0 +1,53 @@
+{
+  "name": "pi-vimify",
+  "version": "0.1.0",
+  "description": "Vim keys for the whole Pi TUI: a transcript reader and a modal prompt editor with one seamless cursor.",
+  "keywords": [
+    "pi-package",
+    "pi",
+    "extension",
+    "vim",
+    "modal-editing",
+    "tui",
+    "transcript",
+    "keybindings"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/Bekaboo/pi-vimify.git"
+  },
+  "homepage": "https://github.com/Bekaboo/pi-vimify#readme",
+  "bugs": {
+    "url": "https://github.com/Bekaboo/pi-vimify/issues"
+  },
+  "type": "module",
+  "scripts": {
+    "check": "biome check .",
+    "fix": "biome check --write .",
+    "test": "node --test"
+  },
+  "pi": {
+    "extensions": [
+      "./src/index.ts"
+    ]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "^1.5.0",
+    "@earendil-works/pi-tui": "^1.5.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@earendil-works/pi-coding-agent": "1.5.0",
+    "@earendil-works/pi-tui": "1.5.0"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ]
+}
