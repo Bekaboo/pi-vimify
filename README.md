@@ -19,7 +19,7 @@ Never leave the home row in Pi. `pi-vimify` provides a seamless Vim interface
 to both the prompt editor and the transcript reader.
 
 Keep Pi's readline-style keymaps in insert mode, and switch to the Vim muscle
-memory you already use every day in normal, visual and all other modes:
+memory everything else:
 
 - `gf`/`gx` opens the file or URL straight from Pi
 - `/`/`?` for smart-case search
