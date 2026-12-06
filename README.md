@@ -35,8 +35,7 @@ memory you already use every day in normal, visual and all other modes:
   with `za`/`zo`/`zc`, or fold all blocks of that kind with `zR`/`zM`.
 - URI handling: Opens the file or URL straight from Pi with `gf`/`]f`; `gx`
   opens URLs, OSC 8 hyperlinks, or paths with your system handler
-- Customizablilty and extensibility: Configure `vimify.opts` and `vimify.keys`
-  in `settings.json`, or register custom actions and text objects in TypeScript
+- Customizability: Configurable options and keymaps in `settings.json`
 
 ## Installation
 
@@ -261,81 +260,26 @@ no objects; its table is for the keys that leave for the transcript.
 thinking fold state), `outputPad` setting (for transcript column alignment),
 and Pi's editor keybindings inside the search input.
 
-## Creating Custom Actions and Text Objects
-
-You can extend `pi-vimify` with custom actions and text objects using
-`registerAction` and `registerObject`. Registered names stay inert until bound
-in a mode table under `vimify.keys` in `settings.json`.
-
-```ts
-import { registerAction } from "pi-vimify/src/actions.ts";
-import { registerObject } from "pi-vimify/src/text.ts";
-
-registerAction({
-  name: "notifyRowCount",
-  zones: ["reader", "prompt"],
-  run: (state, _action, effects) => {
-    effects.notify(`${state.lines.length} rows`);
-    return state;
-  },
-});
-
-registerObject({
-  name: "innerSecondRow",
-  select: (state) => {
-    const line = state.lines[1];
-    if (line === undefined) return null;
-    return {
-      start: { row: 1, col: 0 },
-      end: { row: 1, col: Math.max(0, line.length - 1) },
-      linewise: false,
-    };
-  },
-});
-```
-
-Bind the registered names in `~/.pi/agent/settings.json`:
-
-```json
-{
-  "vimify": {
-    "keys": {
-      "transcript": {
-        "n": {
-          "g?": "notifyRowCount",
-          "iz": "innerSecondRow"
-        }
-      }
-    }
-  }
-}
-```
-
-Note on Pi package loading: Pi loads installed packages with separate module
-roots, so two separately installed packages do not share module-level
-registries. `registerAction` and `registerObject` are intended for extensions
-shipped or imported alongside `pi-vimify` under the same module root.
-
 ## How It Compares
 
 The following shows how `pi-vimify` compares with other similar extensions in
 turns of features:
 
-| Feature            | [pi-vimify](https://github.com/Bekaboo/pi-vimify)             | [pi-vim](https://github.com/lajarre/pi-vim)                      | [pi-vim-editor](https://github.com/mavam/pi-vim-editor)                                        | [pi-vim-navigation](https://github.com/Raaghav-Arya/pi-vim-navigation) | [pi-pim](https://github.com/AndresArreguy/pi-pim) |
-| ------------------ | ------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------- |
-| Transcript support | 🟩                                                            | 🟥                                                               | 🟥                                                                                             | 🟨 scroll and `INPUT`/`NAV` toggle only                                | 🟨 chat scroll only                               |
-| Prompt support     | 🟩                                                            | 🟩                                                               | 🟩                                                                                             | 🟥                                                                     | 🟨 `h`/`l`, `0`/`$`, `x`, `i`/`a` only            |
-| Basic Vim motion   | 🟩                                                            | 🟩                                                               | 🟩                                                                                             | 🟨 `j`/`k`/`gg`/`G` scroll the transcript                              | 🟨 `h`/`l`, `0`/`$` in the prompt                 |
-| Visual mode        | 🟩                                                            | 🟨 `v`/`V` only, no `ctrl+v` visual-block and visual `p`/`r`/`J` | 🟩 `v`/`V`/`ctrl+v`                                                                            | 🟥                                                                     | 🟥                                                |
-| Counts             | 🟩                                                            | 🟨 motions, operators, `x`, `r`, `p`/`P`, no `[count]%`          | 🟩                                                                                             | 🟥                                                                     | 🟥                                                |
-| Dot repeat         | 🟩                                                            | 🟩                                                               | 🟩                                                                                             | 🟥                                                                     | 🟥                                                |
-| Search             | 🟩                                                            | 🟥                                                               | 🟨 literal `/` `?` `n`/`N` with counts; no `*`/`#`, regex, or live preview                     | 🟥                                                                     | 🟥                                                |
-| Marks              | 🟩                                                            | 🟥                                                               | 🟥                                                                                             | 🟥                                                                     | 🟥                                                |
-| Jumplist           | 🟩                                                            | 🟥                                                               | 🟥                                                                                             | 🟥                                                                     | 🟥                                                |
-| Folding            | 🟩                                                            | 🟥                                                               | 🟥                                                                                             | 🟥                                                                     | 🟥                                                |
-| File & URL opening | 🟩                                                            | 🟥                                                               | 🟥                                                                                             | 🟥                                                                     | 🟥                                                |
-| Macro              | 🟥                                                            | 🟥                                                               | 🟥                                                                                             | 🟥                                                                     | 🟥                                                |
-| Named register     | 🟥                                                            | 🟥                                                               | 🟥                                                                                             | 🟥                                                                     | 🟥                                                |
-| Ex commands        | 🟥                                                            | 🟨 quit, `:!cmd`, `:{pi-command}`                                | 🟨 quit forms (`:q`, `:qa`, `:q!`, `:qa!`) only                                                | 🟥                                                                     | 🟥                                                |
-| Mode indicator     | 🟨 configurable prompt border color in INSERT only            | 🟩 cursor shape, footer label, mode-colored border and label     | 🟩 mode label in an editor border corner (`vimEditor.indicator`), opt-in cursor shape per mode | 🟩 `INPUT`/`NAV` label on the editor border                            | 🟩 `INSERT`/`NORMAL` label on the editor border   |
-| Customizability    | 🟩 custom options, keys, actions and textobjects registration | 🟨 custom options and mode-change shell hooks; no key remap      | 🟨 custom options (text width, clipboard, indicator position, cursor shape); no key remap      | 🟥                                                                     | 🟥                                                |
+| Feature            | [pi-vimify](https://github.com/Bekaboo/pi-vimify)  | [pi-vim](https://github.com/lajarre/pi-vim)                      | [pi-vim-editor](https://github.com/mavam/pi-vim-editor)                                        | [pi-vim-navigation](https://github.com/Raaghav-Arya/pi-vim-navigation) | [pi-pim](https://github.com/AndresArreguy/pi-pim) |
+| ------------------ | -------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------- |
+| Transcript support | 🟩                                                 | 🟥                                                               | 🟥                                                                                             | 🟨 scroll and `INPUT`/`NAV` toggle only                                | 🟨 chat scroll only                               |
+| Prompt support     | 🟩                                                 | 🟩                                                               | 🟩                                                                                             | 🟥                                                                     | 🟨 `h`/`l`, `0`/`$`, `x`, `i`/`a` only            |
+| Basic Vim motion   | 🟩                                                 | 🟩                                                               | 🟩                                                                                             | 🟨 `j`/`k`/`gg`/`G` scroll the transcript                              | 🟨 `h`/`l`, `0`/`$` in the prompt                 |
+| Visual mode        | 🟩                                                 | 🟨 `v`/`V` only, no `ctrl+v` visual-block and visual `p`/`r`/`J` | 🟩 `v`/`V`/`ctrl+v`                                                                            | 🟥                                                                     | 🟥                                                |
+| Counts             | 🟩                                                 | 🟨 motions, operators, `x`, `r`, `p`/`P`, no `[count]%`          | 🟩                                                                                             | 🟥                                                                     | 🟥                                                |
+| Dot repeat         | 🟩                                                 | 🟩                                                               | 🟩                                                                                             | 🟥                                                                     | 🟥                                                |
+| Search             | 🟩                                                 | 🟥                                                               | 🟨 literal `/` `?` `n`/`N` with counts; no `*`/`#`, regex, or live preview                     | 🟥                                                                     | 🟥                                                |
+| Marks              | 🟩                                                 | 🟥                                                               | 🟥                                                                                             | 🟥                                                                     | 🟥                                                |
+| Jumplist           | 🟩                                                 | 🟥                                                               | 🟥                                                                                             | 🟥                                                                     | 🟥                                                |
+| Folding            | 🟩                                                 | 🟥                                                               | 🟥                                                                                             | 🟥                                                                     | 🟥                                                |
+| File & URL opening | 🟩                                                 | 🟥                                                               | 🟥                                                                                             | 🟥                                                                     | 🟥                                                |
+| Macro              | 🟥                                                 | 🟥                                                               | 🟥                                                                                             | 🟥                                                                     | 🟥                                                |
+| Named register     | 🟥                                                 | 🟥                                                               | 🟥                                                                                             | 🟥                                                                     | 🟥                                                |
+| Ex commands        | 🟥                                                 | 🟨 quit, `:!cmd`, `:{pi-command}`                                | 🟨 quit forms (`:q`, `:qa`, `:q!`, `:qa!`) only                                                | 🟥                                                                     | 🟥                                                |
+| Mode indicator     | 🟨 configurable prompt border color in INSERT only | 🟩 cursor shape, footer label, mode-colored border and label     | 🟩 mode label in an editor border corner (`vimEditor.indicator`), opt-in cursor shape per mode | 🟩 `INPUT`/`NAV` label on the editor border                            | 🟩 `INSERT`/`NORMAL` label on the editor border   |
+| Customizability    | 🟩 custom options and keys                         | 🟨 custom options and mode-change shell hooks; no key remap      | 🟨 custom options (text width, clipboard, indicator position, cursor shape); no key remap      | 🟥                                                                     | 🟥                                                |
