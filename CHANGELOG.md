@@ -1,0 +1,22 @@
+# Changelog
+
+## [0.2.0](https://github.com/Bekaboo/pi-vimify/compare/pi-vimify-v0.1.0...pi-vimify-v0.2.0) (2026-12-06)
+
+
+### ⚠ BREAKING CHANGES
+
+* drop custom action and text object registration
+* **config:** drop the `ctrl+q` and `q` default bindings
+* **config:** nest key maps under `vimify.keys` by zone and mode
+
+### Features
+
+* **config:** add `vimify.textwidth` for `gq` and `gw` ([aa70acf](https://github.com/Bekaboo/pi-vimify/commit/aa70acfd7a83e2b43b71d5966e6e0a6aab0c74b0))
+* **config:** drop the `ctrl+q` and `q` default bindings ([b786c68](https://github.com/Bekaboo/pi-vimify/commit/b786c68f6ac754b6bfebd2de60fe64cceed9b546))
+* **config:** nest key maps under `vimify.keys` by zone and mode ([2a76bbe](https://github.com/Bekaboo/pi-vimify/commit/2a76bbee8a93c04493e931a0ff0b4541ba825702))
+* **search:** add `g*` and `g#` for partial word search ([42d3c1a](https://github.com/Bekaboo/pi-vimify/commit/42d3c1a29feeac19de6a4a5e81b14501ea0eef50))
+
+
+### Code Refactoring
+
+* drop custom action and text object registration ([6a755bd](https://github.com/Bekaboo/pi-vimify/commit/6a755bde21af1935b29f0dbc133d48377ab692ae))
