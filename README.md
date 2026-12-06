@@ -69,6 +69,9 @@ Counts are supported across motions, scrolls, and operators (for example `5j`,
 `3gg`, `2ctrl+d`, `5yy`, `2aw`). Every binding below can be replaced per zone
 and mode in `vimify.keys`.
 
+For a full reference of every action and text object, see
+[`docs/keymaps.md`](docs/keymaps.md).
+
 ### Zone Entry and Exit
 
 | Keys                     | Action                                                     |
@@ -248,6 +251,9 @@ Text objects e.g. `iw`, `aw`, `i.` are entries of the same mode table as the
 actions: after an operator or inside a selection, the reader resolves them as
 objects, everywhere else the actions are what a key runs. `INSERT` (`i`) takes
 no objects; its table is for the keys that leave for the transcript.
+
+For a full reference of every action and text object, see
+[`docs/keymaps.md`](docs/keymaps.md).
 
 ### Configure Options
 
