@@ -6,7 +6,9 @@
   <b>Seamless Vim interface for the whole Pi TUI</b>
 </p>
 
-## Introduction
+<p align='center'>
+  <img src="assets/pi-vimify.png" width=512 alt="pi-vimify">
+</p>
 
 Never leave the home row in Pi. `pi-vimify` provides a seamless Vim interface
 to both the prompt editor and the transcript reader.
