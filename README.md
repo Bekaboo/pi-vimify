@@ -148,6 +148,7 @@ while any uppercase character enables case-sensitive matching.
 | `ctrl+g`, `ctrl+t`    | Step live search preview to next/previous match               |
 | `n`, `N`              | Repeat search in same/opposite direction                      |
 | `*`, `#`              | Search forward/backward for word or selection under cursor    |
+| `g*`, `g#`            | Search forward/backward for partial matches                   |
 | `ctrl+l`              | Clear search highlights while keeping the pattern for `n`/`N` |
 
 ### Marks, Jumps, and Folds

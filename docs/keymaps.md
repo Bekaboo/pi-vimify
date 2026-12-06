@@ -175,6 +175,8 @@ In the prompt's NORMAL mode `escape` is `toTranscript`, so `cancel` keeps only
 | `searchPrev`                    | `N`      | Repeat the search in the opposite direction                |
 | `searchWordForward`             | `*`      | Search forward for the word or selection under the cursor  |
 | `searchWordBackward`            | `#`      | Search backward for the word or selection under the cursor |
+| `searchPartialWordForward`      | `g*`     | Search forward for the word or selection, partial matches  |
+| `searchPartialWordBackward`     | `g#`     | Search backward for the word or selection, partial matches |
 | `clearSearch`                   | `ctrl+l` | Clear the highlights, keeping the pattern for `n`/`N`      |
 
 ## Marks, Jumps, and Folds

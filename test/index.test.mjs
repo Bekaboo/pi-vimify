@@ -2640,6 +2640,67 @@ describe("vimify", () => {
       assert.equal(found.searchWholeWord, true);
     });
 
+    test("searchPartialWordForward searches the word under the cursor, partial matches allowed", () => {
+      const buffer = ["cat concatenate cat"];
+      const start = createState(buffer, { height: 2, follow: false });
+      const found = runAll(start, "searchPartialWordForward");
+      assert.equal(found.searchQuery, "cat");
+      assert.equal(found.searchWholeWord, false);
+      assert.deepEqual(visibleSlice(found).rows[0].matches, [
+        { start: 0, end: 3 },
+        { start: 7, end: 10 },
+        { start: 16, end: 19 },
+      ]);
+      assert.deepEqual(
+        found.cursor,
+        { row: 0, col: 7 },
+        "lands on the match inside the longer word",
+      );
+      assert.deepEqual(
+        runAll(found, "searchPrev").cursor,
+        { row: 0, col: 0 },
+        "searchPrev keeps matching partial words",
+      );
+    });
+
+    test("searchPartialWordBackward wraps to the last partial match", () => {
+      const found = runAll(
+        createState(["cat concatenate cat"], { height: 2, follow: false }),
+        "searchPartialWordBackward",
+      );
+      assert.equal(found.searchQuery, "cat");
+      assert.equal(found.searchWholeWord, false);
+      assert.deepEqual(found.cursor, { row: 0, col: 16 });
+      assert.deepEqual(
+        runAll(found, "searchNext").cursor,
+        { row: 0, col: 7 },
+        "searchNext keeps matching partial words",
+      );
+    });
+
+    test("the partial word searches run from their keys in NORMAL and Visual mode", () => {
+      const forward = tokensOf("searchPartialWordForward");
+      const backward = tokensOf("searchPartialWordBackward");
+      const start = createState(["cat concatenate"], {
+        height: 2,
+        follow: false,
+      });
+      const found = press(keymap, start, ...forward);
+      assert.equal(found.searchQuery, "cat");
+      assert.equal(found.searchWholeWord, false);
+      assert.deepEqual(found.cursor, { row: 0, col: 7 });
+      const back = press(keymap, start, ...backward);
+      assert.equal(back.searchQuery, "cat");
+      assert.equal(back.searchWholeWord, false);
+      assert.deepEqual(back.cursor, { row: 0, col: 7 });
+      const selected = runAll(start, "select", "right", "right");
+      const visual = press(keymap, selected, ...forward);
+      assert.equal(visual.searchQuery, "cat");
+      assert.equal(visual.searchWholeWord, false);
+      assert.equal(visual.mode, "normal");
+      assert.deepEqual(visual.cursor, { row: 0, col: 7 });
+    });
+
     test("a typed search is literal again after searchWordForward", () => {
       const state = runAll(
         createState(["cat concatenate cat"], { height: 2 }),
