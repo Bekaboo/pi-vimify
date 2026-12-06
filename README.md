@@ -246,7 +246,26 @@ Each mode maps a key to the name it runs. A key is written the form of `j`,
 `G`, `ctrl+d`, `g<down>`, `<esc>`, and the name is either an action
 e.g. `close`, `halfPageDown`, `insertBefore` or a text object like `innerWord`,
 `outerBlock`. One action may sit on several keys, and every mode starts from
-its own defaults, so a table only names what changes. `null` unbinds a key.
+its own defaults, so a table only names what changes.
+
+To unbind a key, use `null`:
+
+```json
+{
+  "vimify": {
+    "keys": {
+      "transcript": {
+        "n": {
+          "ctrl+f": null
+        }
+      }
+    }
+  }
+}
+```
+
+This leaves `ctrl+f` (`pageDown`) unbound in the transcript's NORMAL mode; the
+other zones and modes keep it.
 
 Text objects e.g. `iw`, `aw`, `i.` are entries of the same mode table as the
 actions: after an operator or inside a selection, the reader resolves them as
