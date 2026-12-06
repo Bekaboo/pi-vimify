@@ -1,0 +1,10 @@
+{
+  "src/*.ts": {
+    "type": "source",
+    "alternate": ["test/{}.test.mjs", "test/index.test.mjs"]
+  },
+  "test/*.test.mjs": {
+    "type": "test",
+    "alternate": "src/{}.ts"
+  }
+}
