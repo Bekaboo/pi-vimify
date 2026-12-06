@@ -10,6 +10,11 @@
   <img src="assets/pi-vimify.png" width=512 alt="pi-vimify">
 </p>
 
+<p align='center'>
+  <a href="https://github.com/Bekaboo/pi-vimify/actions/workflows/test.yml"><img src="https://github.com/Bekaboo/pi-vimify/actions/workflows/test.yml/badge.svg" alt="test"></a>
+  <a href="https://www.npmjs.com/package/pi-vimify"><img src="https://img.shields.io/npm/v/pi-vimify.svg" alt="npm"></a>
+</p>
+
 Never leave the home row in Pi. `pi-vimify` provides a seamless Vim interface
 to both the prompt editor and the transcript reader.
 
