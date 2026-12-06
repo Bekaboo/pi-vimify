@@ -30,6 +30,7 @@ import {
   compileKeys,
   DEFAULT_SCROLLOFF,
   DEFAULT_SHIFTWIDTH,
+  DEFAULT_TEXTWIDTH,
   ENTRY_KEYS,
   loadConfig,
   normalizeKey,
@@ -917,6 +918,19 @@ describe("vimify", () => {
         assert.throws(
           () => readConfig({ vimify: { shiftwidth: bad } }),
           /vimify\.shiftwidth/,
+          JSON.stringify(bad),
+        );
+      }
+    });
+
+    test("textwidth is a whole number of columns, 79 unless it is set", () => {
+      assert.equal(readConfig({}).textwidth, DEFAULT_TEXTWIDTH);
+      assert.equal(readConfig({ vimify: {} }).textwidth, 79);
+      assert.equal(readConfig({ vimify: { textwidth: 40 } }).textwidth, 40);
+      for (const bad of [0, -2, 1.5, "4", null]) {
+        assert.throws(
+          () => readConfig({ vimify: { textwidth: bad } }),
+          /vimify\.textwidth/,
           JSON.stringify(bad),
         );
       }
@@ -6205,6 +6219,7 @@ describe("vimify", () => {
         {
           keys,
           shiftwidth: options.shiftwidth,
+          textwidth: options.textwidth,
           borderTop: options.borderTop,
           borderBottom: options.borderBottom,
           readClipboard: options.readClipboard ?? (async () => calls.clipboard),
@@ -6868,8 +6883,8 @@ describe("vimify", () => {
       assert.equal(at.text(), "xxxx");
     });
 
-    test("the reflow operator wraps the prose it covers", () => {
-      const at = open();
+    test("the reflow operator wraps the prose it covers to textwidth", () => {
+      const at = open({ textwidth: 20 });
       at.type(`${"word ".repeat(30)}end`);
       at.leave();
       at.press("fileStart");
@@ -6877,7 +6892,7 @@ describe("vimify", () => {
       at.press("lineEnd");
       const rows = at.text().split("\n");
       assert.ok(rows.length > 1);
-      assert.ok(rows.every((row) => row.length <= 79));
+      assert.ok(rows.every((row) => row.length <= 20));
       assert.equal(rows.join(" "), `${"word ".repeat(30)}end`.trim());
     });
 
