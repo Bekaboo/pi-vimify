@@ -324,6 +324,39 @@ For a full reference of every action and text object, see
 thinking fold state), `outputPad` setting (for transcript column alignment),
 and Pi's editor keybindings inside the search input.
 
+## FAQ
+
+### How Do I Interrupt a Running Response?
+
+Pi binds `app.interrupt` to `escape` by default, but `pi-vimify` uses `escape`
+to leave INSERT instead.
+
+A workaround is to bind `app.interrupt` to `ctrl+c` in
+`~/.pi/agent/keybindings.json`, which works in INSERT:
+
+```json
+{
+  "app.interrupt": ["ctrl+c"]
+}
+```
+
+`ctrl+c` is bound to `cancel` in NORMAL. To interrupt from NORMAL too, unbind
+it in `~/.pi/agent/settings.json`:
+
+```json
+{
+  "vimify": {
+    "keys": {
+      "prompt": {
+        "n": {
+          "ctrl+c": null
+        }
+      }
+    }
+  }
+}
+```
+
 ## How It Compares
 
 The following shows how `pi-vimify` compares with other similar extensions in
