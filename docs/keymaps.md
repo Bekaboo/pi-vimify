@@ -7,7 +7,7 @@ A name binds in both zones, the transcript reader and the prompt editor, unless
 its group or its line says otherwise. Text objects bind in every mode but
 INSERT.
 
-## Zone Entry and Exit
+## Mode Change and Zone Switching
 
 | Action         | Keys                        | Description                                                     |
 | -------------- | --------------------------- | --------------------------------------------------------------- |
@@ -19,8 +19,8 @@ INSERT.
 
 In the prompt's NORMAL mode `escape` is `toTranscript`, so `cancel` binds no
 key there. In a selection `ctrl+c` is still `cancel`, leaving the selection
-before it can interrupt. INSERT keeps Pi's own `ctrl+c`, which clears the
-editor.
+before it can interrupt. INSERT binds `cancel` to `ctrl+c` too, so it leaves
+for NORMAL like `escape`, as Vim's `<C-c>` does.
 
 ## Moving and Scrolling
 

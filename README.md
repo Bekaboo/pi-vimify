@@ -106,18 +106,14 @@ and mode in `vimify.keys`.
 For a full reference of every action and text object, see
 [`docs/keymaps.md`](docs/keymaps.md).
 
-### Zone Entry and Exit
+### Mode Change and Zone Switching
 
-| Keys                     | Action                                            |
-|--------------------------|---------------------------------------------------|
-| `escape` (prompt normal) | Enter transcript reader (`prompt.n.toTranscript`) |
-| `i`                      | Return to prompt and enter insert mode            |
-| `escape`                 | Leave visual selection, or close reader           |
-| `ctrl+c` (normal)        | Interrupt the running response                    |
-| `ctrl+c` (visual)        | Leave visual selection                            |
-
-`close`, which returns to the prompt in NORMAL mode, has no default key; bind
-`q` to it under `vimify.keys.transcript.n` for vim's habit.
+| Keys                                         | Action                                             |
+|----------------------------------------------|----------------------------------------------------|
+| `escape` (prompt/reader normal)              | Switch between prompt editor and transcript reader |
+| `i` (reader normal)                          | Return to the prompt and enter insert mode         |
+| `escape`, `ctrl+c` (insert, replace, visual) | Leave current mode for normal                      |
+| `ctrl+c` (normal)                            | Interrupt the running response                     |
 
 ### Moving and Scrolling
 
@@ -330,20 +326,12 @@ and Pi's editor keybindings inside the search input.
 
 ### How Do I Interrupt a Running Response?
 
-In NORMAL mode, `ctrl+c` interrupts the running response, as Pi's
-`app.interrupt` does, with `escape` left free to leave INSERT.
+Pi binds `escape` to `app.interrupt` by default, but `pi-vimify` uses `escape`
+to leave INSERT and thus shadows the original action.
 
-INSERT keeps Pi's own `ctrl+c`, which clears the editor, so leave INSERT first
-(`escape`) to interrupt from there. To interrupt without leaving INSERT, bind
-`app.interrupt` to `ctrl+c` in `~/.pi/agent/keybindings.json`; the prompt's
-NORMAL mode runs its own `interrupt` before Pi sees the key, so the binding only
-changes INSERT:
-
-```json
-{
-  "app.interrupt": ["ctrl+c"]
-}
-```
+As an alternative, `ctrl+c` is bound to `interrupt` **in NORMAL mode**. So
+pressing `escape` + `ctrl+c` or just pressing `ctrl+c` twice always interrupt
+the current conversation.
 
 ## How It Compares
 
