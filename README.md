@@ -108,11 +108,13 @@ For a full reference of every action and text object, see
 
 ### Zone Entry and Exit
 
-| Keys                     | Action                                                     |
-|--------------------------|------------------------------------------------------------|
-| `escape` (prompt normal) | Enter transcript reader (`prompt.n.toTranscript`)          |
-| `i`                      | Return to prompt and enter insert mode                     |
-| `escape`, `ctrl+c`       | Leave visual selection, or close reader                    |
+| Keys                     | Action                                            |
+|--------------------------|---------------------------------------------------|
+| `escape` (prompt normal) | Enter transcript reader (`prompt.n.toTranscript`) |
+| `i`                      | Return to prompt and enter insert mode            |
+| `escape`                 | Leave visual selection, or close reader           |
+| `ctrl+c` (normal)        | Interrupt the running response                    |
+| `ctrl+c` (visual)        | Leave visual selection                            |
 
 `close`, which returns to the prompt in NORMAL mode, has no default key; bind
 `q` to it under `vimify.keys.transcript.n` for vim's habit.
@@ -328,32 +330,18 @@ and Pi's editor keybindings inside the search input.
 
 ### How Do I Interrupt a Running Response?
 
-Pi binds `app.interrupt` to `escape` by default, but `pi-vimify` uses `escape`
-to leave INSERT instead.
+In NORMAL mode, `ctrl+c` interrupts the running response, as Pi's
+`app.interrupt` does, with `escape` left free to leave INSERT.
 
-A workaround is to bind `app.interrupt` to `ctrl+c` in
-`~/.pi/agent/keybindings.json`, which works in INSERT:
+INSERT keeps Pi's own `ctrl+c`, which clears the editor, so leave INSERT first
+(`escape`) to interrupt from there. To interrupt without leaving INSERT, bind
+`app.interrupt` to `ctrl+c` in `~/.pi/agent/keybindings.json`; the prompt's
+NORMAL mode runs its own `interrupt` before Pi sees the key, so the binding only
+changes INSERT:
 
 ```json
 {
   "app.interrupt": ["ctrl+c"]
-}
-```
-
-`ctrl+c` is bound to `cancel` in NORMAL. To interrupt from NORMAL too, unbind
-it in `~/.pi/agent/settings.json`:
-
-```json
-{
-  "vimify": {
-    "keys": {
-      "prompt": {
-        "n": {
-          "ctrl+c": null
-        }
-      }
-    }
-  }
 }
 ```
 
