@@ -230,6 +230,7 @@ it is **not** the default setting:
       "scrolloff": 3,
       "shiftwidth": 2,
       "textwidth": 79,
+      "autowrap": true,
       "insertBorder": {
         "top": "thinkingMedium",
         "bottom": "#6185cc"
@@ -315,7 +316,8 @@ For a full reference of every action and text object, see
 | -------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `scrolloff`                | `0`                                                       | Rows kept above and below the cursor when scrolling                                                  |
 | `shiftwidth`               | `2`                                                       | Columns (>= 1) shifted by `>` and `<`                                                                |
-| `textwidth`                | `79`                                                      | Columns (>= 1) `gq` and `gw` wrap prose to                                                           |
+| `textwidth`                | `79`                                                      | Columns (>= 1) `gq` and `gw` wrap Markdown prose to                                                  |
+| `autowrap`                 | `false`                                                   | Wrap INSERT text at `textwidth` as it types                                                          |
 | `insertBorder`             | `{ "top": "thinkingMedium", "bottom": "thinkingMedium" }` | Prompt bar border colors in insert mode: Pi theme token or CSS color (`#rrggbb`, `oklch(...)`, etc.) |
 
 `pi-vimify` also follows Pi's own `hideThinkingBlock` setting (for initial

@@ -996,6 +996,22 @@ describe("vimify", () => {
       }
     });
 
+    test("vimify.opts.autowrap is a boolean, false unless set", () => {
+      assert.equal(readConfig({}).autowrap, false);
+      assert.equal(readConfig({ vimify: { opts: {} } }).autowrap, false);
+      assert.equal(
+        readConfig({ vimify: { opts: { autowrap: true } } }).autowrap,
+        true,
+      );
+      for (const bad of [1, "true", null]) {
+        assert.throws(
+          () => readConfig({ vimify: { opts: { autowrap: bad } } }),
+          /vimify\.opts\.autowrap/,
+          JSON.stringify(bad),
+        );
+      }
+    });
+
     test("vimify.opts.insertBorder takes palette tokens or colour values", () => {
       assert.deepEqual(
         readConfig({
@@ -6436,6 +6452,7 @@ describe("vimify", () => {
           keys,
           shiftwidth: options.shiftwidth,
           textwidth: options.textwidth,
+          autowrap: options.autowrap,
           borderTop: options.borderTop,
           borderBottom: options.borderBottom,
           readClipboard: options.readClipboard ?? (async () => calls.clipboard),
@@ -7218,6 +7235,38 @@ describe("vimify", () => {
           "|---|---|",
         ].join("\n"),
       );
+    });
+
+    test("autowrap breaks INSERT rows at textwidth", () => {
+      const at = open({ textwidth: 20, autowrap: true });
+      at.type("one two three four five six");
+      assert.equal(at.text(), "one two three four\nfive six");
+    });
+
+    test("autowrap keeps a list's hang and a quote's marker", () => {
+      const list = open({ textwidth: 20, autowrap: true });
+      list.type("- one two three four five six");
+      assert.equal(list.text(), "- one two three four\n  five six");
+
+      const quote = open({ textwidth: 20, autowrap: true });
+      quote.type("> one two three four five six");
+      assert.equal(quote.text(), "> one two three four\n> five six");
+    });
+
+    test("autowrap never splits inline code, a path or leaves a fence", () => {
+      const code = open({ textwidth: 20, autowrap: true });
+      code.type("run `one two three four five` now please");
+      assert.equal(code.text(), "run\n`one two three four five`\nnow please");
+
+      const file = open({ textwidth: 20, autowrap: true });
+      file.type("open ./my notes file.md now please");
+      assert.equal(file.text(), "open\n./my notes file.md\nnow please");
+
+      const fence = open({ textwidth: 20, autowrap: true });
+      const source =
+        "```js\nconst x = 1; // this line is much longer than width\n```";
+      fence.type(source);
+      assert.equal(fence.text(), source);
     });
 
     test("the repeat action replays the last change and its typed text", () => {
