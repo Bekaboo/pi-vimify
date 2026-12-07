@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/Bekaboo/pi-vimify/compare/pi-vimify-v0.3.0...pi-vimify-v0.4.0) (2026-12-07)
+
+
+### Features
+
+* **config:** add `interrupt` action and bind `ctrl+c` to it in normal mode ([303ee01](https://github.com/Bekaboo/pi-vimify/commit/303ee01c5849d5bf53cc648cc10adb9fcda46927))
+* **prompt:** bind `ctrl+c` to `cancel` to leave insert mode ([7082763](https://github.com/Bekaboo/pi-vimify/commit/70827636f61dbe117f6cb53e9092e3f5c6259228))
+
 ## [0.3.0](https://github.com/Bekaboo/pi-vimify/compare/pi-vimify-v0.2.0...pi-vimify-v0.3.0) (2026-12-07)
 
 
