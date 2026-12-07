@@ -3,7 +3,7 @@
 </h1>
 
 <p align='center'>
-  <b>Seamless Vim interface for the whole Pi TUI</b>
+  <b>Unified Vim interface for the whole Pi TUI</b>
 </p>
 
 <p align='center'>
@@ -15,10 +15,10 @@
   <a href="https://www.npmjs.com/package/pi-vimify"><img src="https://img.shields.io/npm/v/pi-vimify.svg" alt="npm"></a>
 </p>
 
-Never leave the home row in Pi. `pi-vimify` provides a seamless Vim interface
-to both the prompt editor and the transcript reader.
+Never leave the home row in Pi. `pi-vimify` provides a unified Vim interface to
+both the prompt editor and the transcript reader.
 
-Keep Pi's readline-style keymaps in insert mode, and switch to the Vim muscle
+Keep Pi's readline-style keymaps in insert mode, and switch to your Vim muscle
 memory for everything else:
 
 - `gf`/`gx` opens the file or URL straight from Pi
@@ -32,9 +32,9 @@ memory for everything else:
 
 ### Everyday Vim Keymaps, Everywhere
 
-Share one Vim engine and keymap across the prompt editor and transcript reader,
-switching with `escape`, yanking and pasting text straight into the prompt
-while in transcript zone with `p`/`P`
+The prompt editor and transcript reader share one Vim engine and keymaps.
+Switching between them with `escape`, yanking and pasting text straight into
+the prompt while in transcript zone with `p`/`P`
 
 ![everyday-keymaps](assets/everyday-keymaps.gif)
 
