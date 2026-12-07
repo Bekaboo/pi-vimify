@@ -49,5 +49,8 @@
     "README.md",
     "CHANGELOG.md",
     "LICENSE"
-  ]
+  ],
+  "dependencies": {
+    "marked": "18.0.11"
+  }
 }

@@ -7124,6 +7124,102 @@ describe("vimify", () => {
       assert.equal(rows.join(" "), `${"word ".repeat(30)}end`.trim());
     });
 
+    test("reflow hangs a list item's continuation rows under its text", () => {
+      const at = open({ textwidth: 24 });
+      at.type("- one two three four five six seven");
+      at.leave();
+      at.press("fileStart");
+      at.press("reflow");
+      at.press("lineEnd");
+      assert.equal(at.text(), "- one two three four\n  five six seven");
+    });
+
+    test("reflow keeps an ordered list's marker and a task's checkbox", () => {
+      const at = open({ textwidth: 30 });
+      at.type("1. ordered item with a long body that wraps\n2. second item");
+      at.leave();
+      at.press("fileStart");
+      at.press("reflow");
+      at.press("fileEnd");
+      assert.equal(
+        at.text(),
+        "1. ordered item with a long\n   body that wraps\n2. second item",
+      );
+
+      const task = open({ textwidth: 30 });
+      task.type(
+        "- [ ] task with a long body that should keep the checkbox aligned",
+      );
+      task.leave();
+      task.press("fileStart");
+      task.press("reflow");
+      task.press("lineEnd");
+      assert.equal(
+        task.text(),
+        "- [ ] task with a long body\n      that should keep the\n      checkbox aligned",
+      );
+    });
+
+    test("reflow repeats a blockquote marker on every row", () => {
+      const at = open({ textwidth: 30 });
+      at.type(
+        "> quoted words that wrap and keep the marker on each row of the quote",
+      );
+      at.leave();
+      at.press("fileStart");
+      at.press("reflow");
+      at.press("lineEnd");
+      assert.equal(
+        at.text(),
+        "> quoted words that wrap and\n> keep the marker on each row\n> of the quote",
+      );
+    });
+
+    test("reflow never splits inline code, a link or a path with spaces", () => {
+      const at = open({ textwidth: 30 });
+      at.type(
+        "- run `npm install --save some package` and read [the docs](https://example.com/a?b=c) about ./my notes file.md now",
+      );
+      at.leave();
+      at.press("fileStart");
+      at.press("reflow");
+      at.press("lineEnd");
+      assert.equal(
+        at.text(),
+        [
+          "- run",
+          "  `npm install --save some package`",
+          "  and read",
+          "  [the docs](https://example.com/a?b=c)",
+          "  about ./my notes file.md now",
+        ].join("\n"),
+      );
+    });
+
+    test("reflow leaves headings, tables and fenced code blocks alone", () => {
+      const at = open({ textwidth: 30 });
+      at.type(
+        "# A heading that is far too long to fit inside the configured width\nbody words here\n\n```js\nconst x = 1; // a line that is deliberately much longer than the width\n```\n| a | b |\n|---|---|",
+      );
+      at.leave();
+      at.press("fileStart");
+      at.press("reflow");
+      at.press("fileEnd");
+      assert.equal(
+        at.text(),
+        [
+          "# A heading that is far too long to fit inside the configured width",
+          "body words here",
+          "",
+          "```js",
+          "const x = 1; // a line that is deliberately much longer than the width",
+          "```",
+          "| a | b |",
+          "|---|---|",
+        ].join("\n"),
+      );
+    });
+
     test("the repeat action replays the last change and its typed text", () => {
       const at = open();
       at.type("one two three");
