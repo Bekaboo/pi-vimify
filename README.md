@@ -3,7 +3,7 @@
 </h1>
 
 <p align='center'>
-  <b>Unified Vim interface for the whole Pi TUI</b>
+  <b>Unified Vim interface for Pi</b>
 </p>
 
 <p align='center'>
@@ -15,8 +15,8 @@
   <a href="https://www.npmjs.com/package/pi-vimify"><img src="https://img.shields.io/npm/v/pi-vimify.svg" alt="npm"></a>
 </p>
 
-Never leave the home row in Pi. `pi-vimify` provides a unified Vim interface to
-both the prompt editor and the transcript reader.
+Never leave the home row in Pi. `pi-vimify` provides a unified Vim interface
+for both the prompt editor and the transcript reader.
 
 Keep Pi's readline-style keymaps in insert mode, and switch to your Vim muscle
 memory for everything else:
