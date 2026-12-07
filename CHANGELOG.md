@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/Bekaboo/pi-vimify/compare/pi-vimify-v0.2.0...pi-vimify-v0.3.0) (2026-12-07)
+
+
+### Features
+
+* **config:** add `vimify.opts.autowrap` ([e44c020](https://github.com/Bekaboo/pi-vimify/commit/e44c02085e78421965a5a5b25f07b7661ddac4f2))
+* **reflow:** make reflow markdown-aware ([993cfa9](https://github.com/Bekaboo/pi-vimify/commit/993cfa94b730021a5f51c528c87eb22b4b57de8f))
+
 ## [0.2.0](https://github.com/Bekaboo/pi-vimify/compare/pi-vimify-v0.1.0...pi-vimify-v0.2.0) (2026-12-06)
 
 
