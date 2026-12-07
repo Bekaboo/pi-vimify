@@ -34,7 +34,7 @@ memory for everything else:
 
 The prompt editor and transcript reader share one Vim engine and keymaps.
 Switching between them with `escape`, yanking and pasting text straight into
-the prompt while in transcript zone with `p`/`P`
+the prompt while in transcript zone with `p`/`P`.
 
 ![everyday-keymaps](assets/everyday-keymaps.gif)
 
@@ -42,14 +42,14 @@ the prompt while in transcript zone with `p`/`P`
 
 Search across in prompt or transcript with `/`, `?`, `*`, and `#`, with native
 Pi search box, live preview (`ctrl+g`/`ctrl+t`), and supports in-selection
-search (`alt+/`)
+search (`alt+/`).
 
 ![smart-case-search](assets/smart-case-search.gif)
 
 ### Persistent Marks and Jumplist
 
 Walk history with `ctrl+o`/`ctrl+i`, drop marks with `m`, and jump via `` ` ``,
-`'`, or `/marks`
+`'`, or `/marks`.
 
 ![marks-jumplist](assets/marks-jumplist.gif)
 
@@ -63,7 +63,7 @@ fold all blocks of that kind with `zR`/`zM`.
 ### URI Handling
 
 Opens the file or URL straight from Pi with `gf`/`]f`; `gx` opens URLs, OSC 8
-hyperlinks, or paths with your system handler
+hyperlinks, or paths with your system handler.
 
 ![uri-handling](assets/uri-handling.gif)
 
