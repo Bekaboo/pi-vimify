@@ -23,7 +23,7 @@ memory for everything else:
 
 - `gf`/`gx` opens the file or URL straight from Pi
 - `/`/`?` for smart-case search
-- `ctrl+o`/`ctrl+i` walks the jumlist
+- `ctrl+o`/`ctrl+i` walks the jumplist
 - `m` drops a mark
 - `za`/`zo`/`zc` to toggle, fold, or unfold message blocks
 - ... and more advanced usage, all customizable
@@ -187,14 +187,14 @@ while any uppercase character enables case-sensitive matching.
 
 ### Marks, Jumps, and Folds
 
-Both marks and the jumlist persist per session branch and across reloads.
+Both marks and the jumplist persist per session branch and across reloads.
 
 | Keys               | Action                                                       |
 | ------------------ | ------------------------------------------------------------ |
-| `ctrl+o`, `ctrl+i` | Walk jumlist backward/forward                                |
+| `ctrl+o`, `ctrl+i` | Walk jumplist backward/forward                               |
 | `m<char>`          | Set mark `<char>`                                            |
 | `` ` `` / `'`      | Jump to mark exact position / start of its line              |
-| `` g` `` / `g'`    | Jump to mark without modifying the jumlist                   |
+| `` g` `` / `g'`    | Jump to mark without modifying the jumplist                  |
 | `za`, `zo`, `zc`   | Toggle, open, or close tool output / thinking fold at cursor |
 | `zR`, `zM`         | Open or close all folds of the cursor block's kind           |
 
