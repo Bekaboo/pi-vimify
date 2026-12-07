@@ -30,19 +30,48 @@ memory for everything else:
 
 ## Highlights
 
-- Everyday Vim keymaps, everywhere: Share one Vim engine and keymap across the
-  prompt editor and transcript reader, switching with `escape`, yanking and
-  pasting text straight into the prompt while in transcript zone with `p`/`P`
-- Smart-case search: Search across in prompt or transcript with `/`, `?`, `*`,
-  and `#`, with native Pi search box, live preview (`ctrl+g`/`ctrl+t`), and
-  supports in-selection search (`alt+/`)
-- Persistent marks and jumlist: Walk history with `ctrl+o`/`ctrl+i`, drop
-  marks with `m`, and jump via `` ` ``, `'`, or `/marks`
-- Folds: Toggle, unfold, or fold tool output and thinking blocks
-  with `za`/`zo`/`zc`, or fold all blocks of that kind with `zR`/`zM`.
-- URI handling: Opens the file or URL straight from Pi with `gf`/`]f`; `gx`
-  opens URLs, OSC 8 hyperlinks, or paths with your system handler
-- Customizability: Configurable options and keymaps in `settings.json`
+### Everyday Vim Keymaps, Everywhere
+
+Share one Vim engine and keymap across the prompt editor and transcript reader,
+switching with `escape`, yanking and pasting text straight into the prompt
+while in transcript zone with `p`/`P`
+
+![everyday-keymaps](assets/everyday-keymaps.gif)
+
+### Smart-Case Search
+
+Search across in prompt or transcript with `/`, `?`, `*`, and `#`, with native
+Pi search box, live preview (`ctrl+g`/`ctrl+t`), and supports in-selection
+search (`alt+/`)
+
+![smart-case-search](assets/smart-case-search.gif)
+
+### Persistent Marks and Jumplist
+
+Walk history with `ctrl+o`/`ctrl+i`, drop marks with `m`, and jump via `` ` ``,
+`'`, or `/marks`
+
+![marks-jumplist](assets/marks-jumplist.gif)
+
+### Folds
+
+Toggle, unfold, or fold tool output and thinking blocks with `za`/`zo`/`zc`, or
+fold all blocks of that kind with `zR`/`zM`.
+
+![folds](assets/folds.gif)
+
+### URI Handling
+
+Opens the file or URL straight from Pi with `gf`/`]f`; `gx` opens URLs, OSC 8
+hyperlinks, or paths with your system handler
+
+![uri-handling](assets/uri-handling.gif)
+
+### Customizability
+
+All options and keymaps can be configured and override in `settings.json`.
+Check [Configuration](https://github.com/Bekaboo/pi-vimify#configuration) for
+details.
 
 ## Installation
 
