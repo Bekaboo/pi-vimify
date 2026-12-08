@@ -7,7 +7,7 @@
 </p>
 
 <p align='center'>
-  <img src="assets/pi-vimify.png" width=512 alt="pi-vimify">
+  <img src="assets/pi-vimify.svg" width=512 alt="pi-vimify">
 </p>
 
 <p align='center'>
