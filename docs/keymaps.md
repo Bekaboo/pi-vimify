@@ -198,7 +198,7 @@ spells.
 | `jumpMarkLine`          | `'`             | Jump to the start of the mark's line                        |
 | `jumpMarkKeepJumps`     | `` g` ``        | Jump to the mark's position without adding a jumplist entry |
 | `jumpMarkLineKeepJumps` | `g'`            | Jump to the mark's line without adding a jumplist entry     |
-| `toggleFold`            | `za`            | Toggle the tool output or thinking fold at the cursor       |
+| `toggleFold`            | `za`            | Toggle the fold at the cursor                               |
 | `openFold`              | `zo`            | Open the fold at the cursor                                 |
 | `closeFold`             | `zc`            | Close the fold at the cursor                                |
 | `openAllFolds`          | `zR`            | Open every fold of the cursor block's kind                  |

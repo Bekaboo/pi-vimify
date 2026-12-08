@@ -56,8 +56,8 @@ Walk history with `ctrl+o`/`ctrl+i`, drop marks with `m`, and jump via `` ` ``,
 
 ### Folds
 
-Toggle, unfold, or fold tool output and thinking blocks with `za`/`zo`/`zc`, or
-fold all blocks of that kind with `zR`/`zM`.
+Toggle, unfold, or fold tool output, custom message and thinking blocks with
+`za`/`zo`/`zc`, or fold all blocks of that kind with `zR`/`zM`.
 
 ![folds](assets/folds.gif)
 
@@ -197,7 +197,7 @@ Both marks and the jumplist persist per session branch and across reloads.
 | `m<char>`          | Set mark `<char>`                                            |
 | `` ` `` / `'`      | Jump to mark exact position / start of its line              |
 | `` g` `` / `g'`    | Jump to mark without modifying the jumplist                  |
-| `za`, `zo`, `zc`   | Toggle, open, or close tool output / thinking fold at cursor |
+| `za`, `zo`, `zc`   | Toggle, open, or close the fold of the block at the cursor   |
 | `zR`, `zM`         | Open or close all folds of the cursor block's kind           |
 
 ### Links and Files
