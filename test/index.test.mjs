@@ -6665,6 +6665,8 @@ describe("vimify", () => {
           wrapped.handleInput(bytes(token));
         }
       };
+      /** Press one key token, as one key of `action`'s sequence. */
+      const tap = (token) => wrapped.handleInput(bytes(token));
       const press = (action, count) => {
         if (count !== undefined) {
           for (const digit of String(count)) wrapped.handleInput(digit);
@@ -6685,6 +6687,7 @@ describe("vimify", () => {
         piPress,
         tokensFor,
         pressIn,
+        tap,
         type: (text) => {
           for (const char of text) wrapped.handleInput(char);
         },
@@ -6804,6 +6807,224 @@ describe("vimify", () => {
       at.press("interrupt");
       assert.equal(at.calls.interrupted, 1);
       assert.equal(at.text(), "alpha");
+    });
+
+    /** INSERT's keys with `overrides` alone on each action they name. */
+    const insertOn = (overrides) =>
+      compileEditorKeys(
+        { i: byKey(defaultsByName("prompt", "i"), overrides) },
+        keybindings,
+      ).i;
+
+    test("a sequence bound in INSERT runs its action", () => {
+      const keys = readConfig({
+        vimify: {
+          keys: {
+            prompt: {
+              i: byKey(defaultsByName("prompt", "i"), {
+                cancel: "fd",
+                toTranscript: "gj",
+              }),
+            },
+          },
+        },
+      }).keys.prompt;
+      const at = open({ keys });
+      at.type("alpha");
+      const [first, second] = at.tokensFor("cancel", [at.keys.i]);
+      at.tap(first);
+      assert.equal(at.text(), "alpha", "the sequence's first key is held");
+      at.tap(second);
+      assert.equal(at.text(), "alpha", "a sequence types nothing");
+      assert.deepEqual(
+        at.cursor(),
+        { line: 0, col: 4 },
+        "leaving steps back onto the previous character",
+      );
+      at.press("insertBefore");
+      at.pressIn([at.keys.i], "toTranscript");
+      assert.equal(at.calls.entered, 1, "the other sequence opened the reader");
+      assert.equal(at.text(), "alpha", "opening the reader typed nothing");
+    });
+
+    test("keys held for a sequence type in INSERT mode unless one completes it", () => {
+      const keys = compilePrompt();
+      const at = open({ keys: { ...keys, i: insertOn({ cancel: "fgd" }) } });
+      const tokens = at.tokensFor("cancel", [at.keys.i]);
+      at.type("a");
+      at.tap(tokens[0]);
+      at.tap(tokens[1]);
+      assert.equal(at.text(), "a", "the keys held so far never type");
+      at.tap("3");
+      assert.equal(at.text(), "afg3", "the held keys were text after all");
+      at.wrapped.handleInput(tokens.map(bytes).join(""));
+      assert.equal(at.text(), "afg3", "a chunk completes the sequence");
+      at.press("fileStart");
+      assert.deepEqual(
+        at.cursor(),
+        { line: 0, col: 0 },
+        "the sequence left INSERT",
+      );
+    });
+
+    test("an unmapped key still types past a held key", () => {
+      const keys = compilePrompt();
+      const at = open({ keys: { ...keys, i: insertOn({ cancel: "fd" }) } });
+      const [first] = at.tokensFor("cancel", [at.keys.i]);
+      at.type("a");
+      at.tap(first);
+      at.wrapped.handleInput("\x1b[200~hello\x1b[201~");
+      assert.equal(at.text(), "afhello", "the held key typed before the paste");
+    });
+
+    test("a command key runs its command without leaving INSERT", () => {
+      const keys = compilePrompt();
+      const at = open({
+        keys: {
+          ...keys,
+          i: insertOn({
+            lineStart: "<home>",
+            delete: "d",
+            fileStart: "dw",
+          }),
+        },
+      });
+      at.type("one two");
+      at.pressIn([at.keys.i], "lineStart");
+      assert.equal(at.text(), "one two", "the motion typed nothing");
+      at.pressIn([at.keys.i], "delete");
+      at.press("wordNext");
+      assert.equal(
+        at.text(),
+        "two",
+        "the motion after the operator came from NORMAL",
+      );
+      at.type("2");
+      assert.equal(at.text(), "2two", "INSERT typed on, and a digit is text");
+    });
+
+    test("a command's character argument is the key after it", () => {
+      const keys = compilePrompt();
+      const at = open({
+        keys: {
+          ...keys,
+          i: insertOn({
+            lineStart: "<home>",
+            charNext: "<end>",
+            replaceChar: "<delete>",
+          }),
+        },
+      });
+      at.type("abc");
+      at.pressIn([at.keys.i], "lineStart");
+      at.pressIn([at.keys.i], "charNext");
+      at.type("c");
+      assert.equal(at.text(), "abc", "a character argument never types");
+      at.pressIn([at.keys.i], "replaceChar");
+      at.type("X");
+      assert.equal(
+        at.text(),
+        "abX",
+        "the character replaced the one under the caret",
+      );
+    });
+
+    test("an operator's doubled key comes from the INSERT table", () => {
+      const keys = compilePrompt();
+      const at = open({
+        keys: { ...keys, i: insertOn({ delete: "<delete>" }) },
+      });
+      at.type("one\ntwo");
+      const [key] = at.tokensFor("delete", [at.keys.i]);
+      at.tap(key);
+      at.tap(key);
+      assert.equal(at.text(), "one", "the doubled operator covered its row");
+      at.type("X");
+      assert.equal(at.text(), "Xone", "INSERT went on at the row it left");
+    });
+
+    test("a command that leaves INSERT hands the keys to its mode", async () => {
+      const keys = compilePrompt();
+      const at = open({ keys: { ...keys, i: insertOn({ select: "<home>" }) } });
+      at.type("alpha");
+      at.pressIn([at.keys.i], "select");
+      assert.deepEqual(
+        at.cursor(),
+        { line: 0, col: 4 },
+        "the caret named a character again",
+      );
+      at.press("lineEnd");
+      at.press("yank");
+      await tick();
+      assert.deepEqual(
+        at.calls.copied,
+        ["a"],
+        "the selection's keys ran as NORMAL's",
+      );
+    });
+
+    test("the repeat action bound in INSERT replays the last change once", () => {
+      const keys = compilePrompt();
+      const at = open({
+        keys: { ...keys, i: insertOn({ repeatChange: "<home>" }) },
+      });
+      at.type("one");
+      at.pressIn([at.keys.i], "cancel");
+      at.press("fileStart");
+      at.press("insertBefore");
+      at.type("ab");
+      at.pressIn([at.keys.i], "cancel");
+      at.press("fileStart");
+      at.press("insertBefore");
+      at.pressIn([at.keys.i], "repeatChange");
+      assert.equal(at.text(), "ababone", "the change replayed once");
+      at.type("X");
+      assert.equal(at.text(), "aXbabone", "INSERT typed on after the repeat");
+    });
+
+    test("a command that leaves INSERT keeps the insert for the repeat action", () => {
+      const keys = compilePrompt();
+      const at = open({ keys: { ...keys, i: insertOn({ select: "<home>" }) } });
+      at.type("one");
+      at.pressIn([at.keys.i], "cancel");
+      at.press("insertLineEnd");
+      at.type("XY");
+      at.pressIn([at.keys.i], "select");
+      at.press("cancel");
+      assert.deepEqual(
+        at.cursor(),
+        { line: 0, col: 4 },
+        "the caret is on the last typed character",
+      );
+      at.press("repeatChange");
+      assert.equal(
+        at.text(),
+        "oneXYXY",
+        "the insert the command ended repeats",
+      );
+    });
+
+    test("a search started in INSERT keeps the change the repeat action repeats", () => {
+      const keys = compilePrompt();
+      const at = open({
+        keys: { ...keys, i: insertOn({ searchForward: "<home>" }) },
+      });
+      at.type("foo bar foo");
+      at.pressIn([at.keys.i], "cancel");
+      at.press("insertLineEnd");
+      at.pressIn([at.keys.i], "searchForward");
+      at.type("bar");
+      at.piPress("tui.input.submit");
+      at.type("X");
+      at.pressIn([at.keys.i], "cancel");
+      assert.equal(at.text(), "foo Xbar foo");
+      at.press("fileStart");
+      at.press("repeatChange");
+      assert.equal(
+        at.text(),
+        "foo Xbar fooX",
+        "the repeat typed the insert, not the search",
+      );
     });
 
     test("the interrupt key aborts in NORMAL and leaves a prompt selection instead", () => {

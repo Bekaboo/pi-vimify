@@ -276,7 +276,7 @@ it is **not** the default setting:
 | ------------ | ----- | ----------------------------------------------------------- |
 | transcript   | `n`   | NORMAL reading                                              |
 |              | `x`   | any Visual selection: character, line or block              |
-| prompt       | `i`   | INSERT and REPLACE; only non-character keys are intercepted |
+| prompt       | `i`   | INSERT and REPLACE; mapped keys run, the rest type          |
 |              | `n`   | NORMAL editing                                              |
 |              | `x`   | any Visual selection: character, line or block              |
 
@@ -307,8 +307,7 @@ other zones and modes keep it.
 
 Text objects e.g. `iw`, `aw`, `i.` are entries of the same mode table as the
 actions: after an operator or inside a selection, the reader resolves them as
-objects, everywhere else the actions are what a key runs. `INSERT` (`i`) takes
-no objects; its table is for the keys that leave for the transcript.
+objects, everywhere else the actions are what a key runs.
 
 For a full reference of every action and text object, see
 [`docs/keymaps.md`](docs/keymaps.md).
