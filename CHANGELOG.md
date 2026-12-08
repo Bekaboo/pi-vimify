@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/Bekaboo/pi-vimify/compare/pi-vimify-v0.5.0...pi-vimify-v0.6.0) (2026-12-08)
+
+
+### Features
+
+* **prompt:** support mapping key sequences in insert mode ([5bf3971](https://github.com/Bekaboo/pi-vimify/commit/5bf3971ce168ce86c6cf4fd0f13d138a92583f7e))
+
 ## [0.5.0](https://github.com/Bekaboo/pi-vimify/compare/pi-vimify-v0.4.0...pi-vimify-v0.5.0) (2026-12-08)
 
 
