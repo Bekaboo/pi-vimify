@@ -23,10 +23,7 @@ import {
   canonicalKeyId,
   compileEditorKeys,
   compileKeys,
-  DEFAULT_SCROLLOFF,
-  DEFAULT_SHIFTWIDTH,
-  DEFAULT_SMARTCASE,
-  DEFAULT_TEXTWIDTH,
+  DEFAULT_OPTS,
   loadConfig,
   normalizeKey,
   OBJECT_KEYS,
@@ -969,7 +966,7 @@ describe("vimify", () => {
     });
 
     test("vimify.opts.scrolloff is a whole number of rows, zero unless set", () => {
-      assert.equal(readConfig({}).scrolloff, DEFAULT_SCROLLOFF);
+      assert.equal(readConfig({}).scrolloff, DEFAULT_OPTS.scrolloff);
       assert.equal(readConfig({ vimify: { opts: {} } }).scrolloff, 0);
       assert.equal(
         readConfig({ vimify: { opts: { scrolloff: 3 } } }).scrolloff,
@@ -985,7 +982,7 @@ describe("vimify", () => {
     });
 
     test("vimify.opts.shiftwidth is a whole number of columns, two unless set", () => {
-      assert.equal(readConfig({}).shiftwidth, DEFAULT_SHIFTWIDTH);
+      assert.equal(readConfig({}).shiftwidth, DEFAULT_OPTS.shiftwidth);
       assert.equal(readConfig({ vimify: { opts: {} } }).shiftwidth, 2);
       assert.equal(
         readConfig({ vimify: { opts: { shiftwidth: 4 } } }).shiftwidth,
@@ -1001,7 +998,7 @@ describe("vimify", () => {
     });
 
     test("vimify.opts.textwidth is a whole number of columns, 79 unless set", () => {
-      assert.equal(readConfig({}).textwidth, DEFAULT_TEXTWIDTH);
+      assert.equal(readConfig({}).textwidth, DEFAULT_OPTS.textwidth);
       assert.equal(readConfig({ vimify: { opts: {} } }).textwidth, 79);
       assert.equal(
         readConfig({ vimify: { opts: { textwidth: 40 } } }).textwidth,
@@ -1016,8 +1013,8 @@ describe("vimify", () => {
       }
     });
 
-    test("vimify.opts.autowrap is a boolean, false unless set", () => {
-      assert.equal(readConfig({}).autowrap, false);
+    test("vimify.opts.autowrap is a boolean, off unless set", () => {
+      assert.equal(readConfig({}).autowrap, DEFAULT_OPTS.autowrap);
       assert.equal(readConfig({ vimify: { opts: {} } }).autowrap, false);
       assert.equal(
         readConfig({ vimify: { opts: { autowrap: true } } }).autowrap,
@@ -1033,7 +1030,7 @@ describe("vimify", () => {
     });
 
     test("vimify.opts.smartcase is a boolean, on unless set", () => {
-      assert.equal(readConfig({}).smartcase, DEFAULT_SMARTCASE);
+      assert.equal(readConfig({}).smartcase, DEFAULT_OPTS.smartcase);
       assert.equal(readConfig({ vimify: { opts: {} } }).smartcase, true);
       assert.equal(
         readConfig({ vimify: { opts: { smartcase: false } } }).smartcase,
@@ -1248,6 +1245,10 @@ describe("vimify", () => {
       assert.throws(
         () => readConfig({ vimify: { opts: { actions: {} } } }),
         /vimify\.opts\.actions: not an option/,
+      );
+      assert.throws(
+        () => readConfig({ vimify: { opts: "scrolloff 3" } }),
+        /vimify\.opts must be an object/,
       );
       assert.throws(
         () => readConfig({ vimify: { keys: { reader: {} } } }),
