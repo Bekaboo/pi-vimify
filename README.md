@@ -112,6 +112,7 @@ For a full reference of every action and text object, see
 |----------------------------------------------|----------------------------------------------------|
 | `escape` (prompt/reader normal)              | Switch between prompt editor and transcript reader |
 | `i` (reader normal)                          | Return to the prompt and enter insert mode         |
+| `a` (reader normal)                          | Return to the prompt and insert after the cursor   |
 | `escape`, `ctrl+c` (insert, replace, visual) | Leave current mode for normal                      |
 | `ctrl+c` (normal)                            | Interrupt the running response                     |
 
