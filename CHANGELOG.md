@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.5.0](https://github.com/Bekaboo/pi-vimify/compare/pi-vimify-v0.4.0...pi-vimify-v0.5.0) (2026-12-08)
+
+
+### Features
+
+* **config:** add `closeInsertAfter` action on `a` ([493ad04](https://github.com/Bekaboo/pi-vimify/commit/493ad0495826e13d647134827a36a6fb9f5b543e))
+* **config:** add `vimify.opts.smartcase` ([20d4433](https://github.com/Bekaboo/pi-vimify/commit/20d443380cb8ce7ae58c0e89b4619f1e1e54eaee))
+* move the cursor to the zone a click lands in ([6b4cbd8](https://github.com/Bekaboo/pi-vimify/commit/6b4cbd8055434a5553549334c22be0f28cedd266))
+* **prompt:** make `escape` and `ctrl+[` configurable in insert mode ([b5a8bc9](https://github.com/Bekaboo/pi-vimify/commit/b5a8bc95b42d639c3896f09a91d6334d5e475df5))
+
 ## [0.4.0](https://github.com/Bekaboo/pi-vimify/compare/pi-vimify-v0.3.0...pi-vimify-v0.4.0) (2026-12-07)
 
 
