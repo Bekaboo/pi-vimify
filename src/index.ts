@@ -22,6 +22,7 @@
  *     closes the reader; `ctrl+c` leaves a selection and interrupts the running
  *     response in NORMAL; `close` has no default key, so bind `q` to it to
  *     leave the prompt in NORMAL
+ *   - A left click on the prompt or the transcript moves the cursor there
  * - Interrupt the running response:
  *   - `ctrl+c` in NORMAL aborts it, as Pi's `app.interrupt` does; INSERT leaves
  *     for NORMAL on `esc` or `ctrl+c`, so `ctrl+c` twice interrupts from
@@ -121,7 +122,11 @@ import {
   type ExtensionContext,
   getAgentDir,
 } from "@earendil-works/pi-coding-agent";
-import type { TUI } from "@earendil-works/pi-tui";
+import type {
+  TUI,
+  TuiMouseEvent,
+  TuiMouseEventResult,
+} from "@earendil-works/pi-tui";
 import { openTarget } from "./actions.ts";
 import { readClipboard, writeClipboard } from "./clipboard.ts";
 import type { Config, Settings } from "./config.ts";
@@ -154,10 +159,11 @@ import {
   foldAllBlocks,
   foldBlock,
   fullScreen,
+  hostRect,
   themed,
   transcriptScroll,
 } from "./rows.ts";
-import type { Leave, PromptEntry } from "./state.ts";
+import type { Click, Leave, PromptEntry } from "./state.ts";
 import type { Pos } from "./text.ts";
 import type { OverlayMount } from "./view.ts";
 import { ReaderView } from "./view.ts";
@@ -185,6 +191,10 @@ class Vimify {
   private compiled: Config | undefined;
   /** Where the cursor was when the reader last closed, so reopening returns there. */
   private cursor: Pos | undefined;
+  /** The screen cell a click on the transcript landed on; undefined when none did. */
+  private click: Click | undefined;
+  /** Takes the reader down and hands the keyboard back to the prompt; unset while it is closed. */
+  private leaveReader: (() => void) | undefined;
   /** What the open reader asked Pi to do; read once its overlay has closed. */
   private pendingLeave: Leave | null = null;
   /**
@@ -223,27 +233,32 @@ class Vimify {
     // Other extensions decorate the editor in their own handler; take the
     // installed one, after them, and leave the slot as they left it.
     setTimeout(() => {
-      this.promptText = installPromptEntry(ctx.ui, () => this.requestOpen(), {
-        keys: this.config.keys.prompt,
-        shiftwidth: this.config.shiftwidth,
-        textwidth: this.config.textwidth,
-        autowrap: this.config.autowrap,
-        smartcase: this.config.smartcase,
-        readClipboard,
-        copy: writeClipboard,
-        notify: (text, level) => ctx.ui.notify(text, level),
-        interrupt: () => ctx.abort(),
-        leave: (request) => this.leaveFromPrompt(ctx, request),
-        style: themed(theme),
-        borderTop,
-        borderBottom,
-        open: (target, tui) =>
-          openTarget(target, {
-            cwd: ctx.cwd,
-            home: homedir(),
-            tui: tui as TUI,
-          }),
-      });
+      this.promptText = installPromptEntry(
+        ctx.ui,
+        (at) => this.requestOpen(at),
+        {
+          keys: this.config.keys.prompt,
+          shiftwidth: this.config.shiftwidth,
+          textwidth: this.config.textwidth,
+          autowrap: this.config.autowrap,
+          smartcase: this.config.smartcase,
+          readClipboard,
+          copy: writeClipboard,
+          notify: (text, level) => ctx.ui.notify(text, level),
+          interrupt: () => ctx.abort(),
+          leave: (request) => this.leaveFromPrompt(ctx, request),
+          toPrompt: () => this.leaveReader?.(),
+          style: themed(theme),
+          borderTop,
+          borderBottom,
+          open: (target, tui) =>
+            openTarget(target, {
+              cwd: ctx.cwd,
+              home: homedir(),
+              tui: tui as TUI,
+            }),
+        },
+      );
     }, 0);
   }
 
@@ -333,25 +348,28 @@ class Vimify {
     this.pi.sendUserMessage("/vimify", { expandPromptTemplates: true });
   }
 
-  /** Open the reader through that command. */
-  requestOpen(): void {
+  /** Open the reader through that command, on the cell a click landed on. */
+  requestOpen(at?: Click): void {
+    this.click = at;
     this.runCommand();
   }
 
   /**
-   * Do what `ZZ`, `ZQ` or `ZR` asked, from the reader or from the prompt.
+   * Do what `ZZ`, `ZQ` or `ZR` asked, or read the chat.
    *
    * @param ctx - Command context, the only one that can quit or reload Pi.
    * @param startMark - Mark `/marks` chose, to open on.
    */
   async read(ctx: ExtensionCommandContext, startMark?: string): Promise<void> {
     const asked = this.pendingLeave;
+    const clicked = this.click;
     this.pendingLeave = null;
+    this.click = undefined;
     if (asked !== null) {
       await this.performLeave(ctx, asked);
       return;
     }
-    const leave = await this.open(ctx, startMark);
+    const leave = await this.open(ctx, startMark, clicked);
     if (leave !== null) await this.performLeave(ctx, leave);
   }
 
@@ -375,6 +393,7 @@ class Vimify {
   private async open(
     ctx: ExtensionContext,
     startMark?: string,
+    click?: Click,
   ): Promise<Leave | null> {
     if (ctx.mode !== "tui") return null;
     this.pendingLeave = null;
@@ -395,10 +414,12 @@ class Vimify {
             stops,
             done,
             startMark,
+            startClick: click,
           }),
         { overlay: true, overlayOptions: options },
       );
     } finally {
+      this.leaveReader = undefined;
       setPromptCursor(false);
       for (const stop of stops.splice(0)) stop();
     }
@@ -436,13 +457,14 @@ class Vimify {
     stops,
     done,
     startMark,
+    startClick,
   }: OverlayMount): ReaderView {
     stops.push(this.pi.on("message_end", () => tui.requestRender()));
     // Cover only the chat: the prompt, the status line and the side panels stay
     // on screen, exactly where Pi drew them.
     let region = chatRegion(tui) ?? fullScreen(tui.terminal);
     applyMargin(options, region);
-    return new ReaderView({
+    const reader = new ReaderView({
       rows: () => region.rows,
       columns: () => region.columns,
       beforeRender: () => {
@@ -469,6 +491,16 @@ class Vimify {
       },
       lastCursor: () => this.lastCursor(),
       startMark,
+      offerClick: (event) => this.offerClick(tui, event),
+      // The click's cells are the terminal's; the reader counts from its own
+      // top left, which is the chat's.
+      startClick:
+        startClick === undefined
+          ? undefined
+          : {
+              x: startClick.x - region.left,
+              y: startClick.y - region.top,
+            },
       record: this.record,
       keys: {
         n: {
@@ -508,6 +540,36 @@ class Vimify {
         this.returnToPrompt(tui, done, cursor);
         pasteIntoPrompt(text, after, count);
       },
+    });
+    // A click on the prompt bar leaves the reader in whatever mode the bar was
+    // in: only the keyboard moves back, not the mode.
+    this.leaveReader = () => this.returnToPrompt(tui, done, reader.cursor());
+    return reader;
+  }
+
+  /**
+   * Offer a click to the chat's own components, so the block under it keeps the
+   * meaning it has without the reader. The click arrives at the overlay in
+   * screen cells; Pi's blocks count from the chat's own box, as Pi's fullscreen
+   * renderer retargets them when the reader is closed.
+   *
+   * @param tui - The TUI the overlay drew on, whose layout holds the chat.
+   * @param event - The click, as the screen reported it.
+   * @returns Pi's result, or undefined when nothing under the click wanted it.
+   */
+  private offerClick(
+    tui: TUI,
+    event: TuiMouseEvent,
+  ): TuiMouseEventResult | undefined {
+    const chat = findChat(tui);
+    const rect = chat === undefined ? undefined : hostRect(tui, chat);
+    if (chat === undefined || rect === undefined) return undefined;
+    return chat.handleMouse?.({
+      ...event,
+      x: event.screenX - rect.x,
+      y: event.screenY - rect.y,
+      width: rect.width,
+      height: rect.height,
     });
   }
 
