@@ -42,7 +42,8 @@ the prompt while in transcript zone with `p`/`P`.
 
 Search across in prompt or transcript with `/`, `?`, `*`, and `#`, with native
 Pi search box, live preview (`ctrl+g`/`ctrl+t`), and supports in-selection
-search (`alt+/`).
+search (`alt+/`). An uppercase character in the query makes the search
+case-sensitive unless `vimify.opts.smartcase` is turned off.
 
 ![smart-case-search](assets/smart-case-search.gif)
 
@@ -172,7 +173,8 @@ respect `vimify.opts.scrolloff` setting.
 ### Search
 
 Search is literal and smart-case by default: lowercase queries ignore case,
-while any uppercase character enables case-sensitive matching.
+while any uppercase character enables case-sensitive matching. Set
+`vimify.opts.smartcase` to `false` to ignore case whatever the query spells.
 
 | Keys                  | Action                                                        |
 |-----------------------|---------------------------------------------------------------|
@@ -230,6 +232,7 @@ it is **not** the default setting:
       "shiftwidth": 2,
       "textwidth": 79,
       "autowrap": true,
+      "smartcase": true,
       "insertBorder": {
         "top": "thinkingMedium",
         "bottom": "#6185cc"
@@ -317,6 +320,7 @@ For a full reference of every action and text object, see
 | `shiftwidth`               | `2`                                                       | Columns (>= 1) shifted by `>` and `<`                                                                |
 | `textwidth`                | `79`                                                      | Columns (>= 1) `gq` and `gw` wrap Markdown prose to                                                  |
 | `autowrap`                 | `false`                                                   | Wrap INSERT text at `textwidth` as it types                                                          |
+| `smartcase`                | `true`                                                    | Make the search case-sensitive when the query has an uppercase character                             |
 | `insertBorder`             | `{ "top": "thinkingMedium", "bottom": "thinkingMedium" }` | Prompt bar border colors in insert mode: Pi theme token or CSS color (`#rrggbb`, `oklch(...)`, etc.) |
 
 `pi-vimify` also follows Pi's own `hideThinkingBlock` setting (for initial

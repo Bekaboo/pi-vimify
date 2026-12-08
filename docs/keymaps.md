@@ -183,6 +183,10 @@ for NORMAL like `escape`, as Vim's `<C-c>` does.
 | `searchPartialWordBackward`     | `g#`     | Search backward for the word or selection, partial matches |
 | `clearSearch`                   | `ctrl+l` | Clear the highlights, keeping the pattern for `n`/`N`      |
 
+Search is literal: `vimify.opts.smartcase`, on by default, makes a query with
+an uppercase character case-sensitive; off, it ignores case whatever the query
+spells.
+
 ## Marks, Jumps, and Folds
 
 | Action                  | Keys            | Description                                                 |

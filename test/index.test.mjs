@@ -25,6 +25,7 @@ import {
   compileKeys,
   DEFAULT_SCROLLOFF,
   DEFAULT_SHIFTWIDTH,
+  DEFAULT_SMARTCASE,
   DEFAULT_TEXTWIDTH,
   loadConfig,
   normalizeKey,
@@ -479,6 +480,16 @@ describe("vimify", () => {
         { start: 16, end: 19 },
       ]);
       assert.deepEqual(findInLine("CATS", "cat", true), []);
+    });
+
+    test("smartcase off matches whatever case the query is spelled in", () => {
+      assert.deepEqual(findInLine("Hello hello", "Hello"), [
+        { start: 0, end: 5 },
+      ]);
+      assert.deepEqual(findInLine("Hello hello", "HELLO", false, false), [
+        { start: 0, end: 5 },
+        { start: 6, end: 11 },
+      ]);
     });
 
     test("wordAt takes the whole word the cursor sits in, or the next one", () => {
@@ -1016,6 +1027,22 @@ describe("vimify", () => {
         assert.throws(
           () => readConfig({ vimify: { opts: { autowrap: bad } } }),
           /vimify\.opts\.autowrap/,
+          JSON.stringify(bad),
+        );
+      }
+    });
+
+    test("vimify.opts.smartcase is a boolean, on unless set", () => {
+      assert.equal(readConfig({}).smartcase, DEFAULT_SMARTCASE);
+      assert.equal(readConfig({ vimify: { opts: {} } }).smartcase, true);
+      assert.equal(
+        readConfig({ vimify: { opts: { smartcase: false } } }).smartcase,
+        false,
+      );
+      for (const bad of [0, "true", null]) {
+        assert.throws(
+          () => readConfig({ vimify: { opts: { smartcase: bad } } }),
+          /vimify\.opts\.smartcase/,
           JSON.stringify(bad),
         );
       }
@@ -2210,7 +2237,7 @@ describe("vimify", () => {
         count: 3,
       });
       assert.deepEqual(
-        searchCount(buffer, { row: 0, col: 0 }, "o", false, [], {
+        searchCount(buffer, { row: 0, col: 0 }, "o", false, true, [], {
           start: { row: 0, col: 0 },
           end: { row: 0, col: 6 },
           linewise: false,
@@ -2927,6 +2954,18 @@ describe("vimify", () => {
       assert.equal(state.searchQuery, "HELLO");
       assert.deepEqual(state.cursor, { row: 0, col: 0 });
       assert.deepEqual(runAll(state, "searchNext").cursor, { row: 0, col: 0 });
+    });
+
+    test("smartcase off finds a differently cased query, wrapping around", () => {
+      const loose = enter(find({ ...open(), smartcase: false }, "HELLO"));
+      assert.equal(loose.searchQuery, "HELLO");
+      assert.deepEqual(loose.cursor, { row: 0, col: 0 }, "hello is found");
+      const exact = enter(find(open(), "HELLO"));
+      assert.deepEqual(
+        exact.cursor,
+        { row: 4, col: 0 },
+        "smartcase leaves HELLO exact, so nothing matches",
+      );
     });
 
     test("select extends a characterwise selection and yank copies it", () => {
@@ -5486,6 +5525,7 @@ describe("vimify", () => {
         columns: () => 20,
         scrolloff: 0,
         pad: 0,
+        smartcase: true,
         sync: () => {},
         position: () => ({ top: 0, following: true }),
         lastCursor: () => undefined,
@@ -8643,6 +8683,7 @@ describe("vimify", () => {
           { row: 1, col: 2 },
           state.state.searchQuery,
           false,
+          true,
           IDENT_BREAKS,
         ).count,
         1,
