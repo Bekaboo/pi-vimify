@@ -109,13 +109,14 @@ For a full reference of every action and text object, see
 
 ### Mode Change and Zone Switching
 
-| Keys                                         | Action                                             |
-|----------------------------------------------|----------------------------------------------------|
-| `escape` (prompt/reader normal)              | Switch between prompt editor and transcript reader |
-| `i` (reader normal)                          | Return to the prompt and enter insert mode         |
-| `a` (reader normal)                          | Return to the prompt and insert after the cursor   |
-| `escape`, `ctrl+c` (insert, replace, visual) | Leave current mode for normal                      |
-| `ctrl+c` (normal)                            | Interrupt the running response                     |
+| Keys                                           | Action                                             |
+| ---------------------------------------------- | -------------------------------------------------- |
+| `escape` (prompt/reader normal)                | Switch between prompt editor and transcript reader |
+| `i` (reader normal)                            | Return to the prompt and enter insert mode         |
+| `a` (reader normal)                            | Return to the prompt and insert after the cursor   |
+| `escape`, `ctrl+[`, `ctrl+c` (insert, replace) | Leave insert for normal                            |
+| `escape`, `ctrl+c` (visual)                    | Leave the selection for normal                     |
+| `ctrl+c` (normal)                              | Interrupt the running response                     |
 
 ### Moving and Scrolling
 

@@ -9,19 +9,19 @@ INSERT.
 
 ## Mode Change and Zone Switching
 
-| Action             | Keys                        | Description                                                          |
-| ------------------ | --------------------------- | -------------------------------------------------------------------- |
-| `toTranscript`     | `escape` (prompt NORMAL)    | Enter the transcript reader; INSERT and a selection bind no key      |
-| `close`            | none                        | Return to the prompt in NORMAL mode (reader only)                    |
-| `closeInsert`      | `i`                         | Return to the prompt and enter INSERT (reader only)                  |
-| `closeInsertAfter` | `a`                         | Return to the prompt and enter INSERT after the cursor (reader only) |
-| `cancel`           | `escape`, `ctrl+c` (visual) | Leave visual selection, or close the reader                          |
-| `interrupt`        | `ctrl+c` (NORMAL)           | Abort the running response, as Pi's `app.interrupt`                  |
+| Action             | Keys                                                               | Description                                                          |
+| ------------------ | ------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| `toTranscript`     | `escape` (prompt NORMAL)                                           | Enter the transcript reader; INSERT and a selection bind no key      |
+| `close`            | none                                                               | Return to the prompt in NORMAL mode (reader only)                    |
+| `closeInsert`      | `i`                                                                | Return to the prompt and enter INSERT (reader only)                  |
+| `closeInsertAfter` | `a`                                                                | Return to the prompt and enter INSERT after the cursor (reader only) |
+| `cancel`           | `escape`, `ctrl+[`, `ctrl+c` (insert); `escape`, `ctrl+c` (visual) | Leave insert or the selection for normal, or close the reader        |
+| `interrupt`        | `ctrl+c` (NORMAL)                                                  | Abort the running response, as Pi's `app.interrupt`                  |
 
 In the prompt's NORMAL mode `escape` is `toTranscript`, so `cancel` binds no
 key there. In a selection `ctrl+c` is still `cancel`, leaving the selection
-before it can interrupt. INSERT binds `cancel` to `ctrl+c` too, so it leaves
-for NORMAL like `escape`, as Vim's `<C-c>` does.
+before it can interrupt. INSERT binds `cancel` to `escape`, `ctrl+[` and
+`ctrl+c`, so any of them leaves for NORMAL, as Vim's do.
 
 ## Moving and Scrolling
 
