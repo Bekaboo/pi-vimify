@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.1](https://github.com/Bekaboo/pi-vimify/compare/pi-vimify-v0.6.0...pi-vimify-v0.6.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **fold:** fold extension custom message blocks ([2af2174](https://github.com/Bekaboo/pi-vimify/commit/2af2174714735a7afe866fe1f450ec1baf416427))
+* **search:** multi-char paste or IME commit does not reach `/`/`?` search box ([f073808](https://github.com/Bekaboo/pi-vimify/commit/f0738088ca3aa5d3d39a6e045ce734cf8b7c1c4f))
+
 ## [0.6.0](https://github.com/Bekaboo/pi-vimify/compare/pi-vimify-v0.5.0...pi-vimify-v0.6.0) (2026-12-08)
 
 
