@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.2](https://github.com/Bekaboo/pi-vimify/compare/pi-vimify-v0.6.1...pi-vimify-v0.6.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* make `gx` find a link label after wide CJK characters ([0efd4ca](https://github.com/Bekaboo/pi-vimify/commit/0efd4caaa61ee65af57e99724202640ee4b58f67))
+* put a visual-block yank and delete back as a block ([0ec7bb1](https://github.com/Bekaboo/pi-vimify/commit/0ec7bb1123e465a65cfd4b2214ea8e1d310589dd))
+
 ## [0.6.1](https://github.com/Bekaboo/pi-vimify/compare/pi-vimify-v0.6.0...pi-vimify-v0.6.1) (2026-12-09)
 
 
