@@ -113,6 +113,8 @@ before it can interrupt. INSERT binds `cancel` to `escape`, `ctrl+[` and
 | `repeatChange`        | `.`       | Repeat the last change                                                         |
 | `changeOlder`         | `g;`      | Walk the change list older                                                     |
 | `changeNewer`         | `g,`      | Walk the change list newer                                                     |
+| `submit`              | none      | Submit the prompt, as Pi's `tui.input.submit`                                  |
+| `followUp`            | none      | Queue the prompt as a follow-up, as Pi's `app.message.followUp`                |
 
 ## Visual Selection, Text Objects, and Clipboard
 

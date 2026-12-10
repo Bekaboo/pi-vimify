@@ -9,10 +9,12 @@ import {
   CURSOR_MARKER,
   decodeKittyPrintable,
   Editor,
+  getKeybindings,
   KeybindingsManager,
   Markdown,
   parseKey,
   renderFakeCursor,
+  setKeybindings,
   TUI_KEYBINDINGS,
   visibleWidth,
   wrapTextWithAnsi,
@@ -1322,6 +1324,36 @@ describe("vimify", () => {
             vimify: { keys: { transcript: { n: { i2: "innerWord" } } } },
           }),
         /vimify\.keys\.transcript\.n\.i2: holds a count digit/,
+      );
+      assert.throws(
+        () =>
+          readConfig({
+            vimify: { keys: { transcript: { n: { enter: "submit" } } } },
+          }),
+        /vimify\.keys\.transcript\.n\.enter: "submit" is not an action or a text object/,
+      );
+      assert.throws(
+        () =>
+          readConfig({
+            vimify: {
+              keys: { transcript: { n: { "alt+enter": "followUp" } } },
+            },
+          }),
+        /vimify\.keys\.transcript\.n\.alt\+enter: "followUp" is not an action or a text object/,
+      );
+      const bound = readConfig({
+        vimify: {
+          keys: {
+            prompt: {
+              n: { enter: "submit", "alt+enter": "followUp" },
+            },
+          },
+        },
+      });
+      assert.equal(bound.keys.prompt.n.actions.get("enter")?.name, "submit");
+      assert.equal(
+        bound.keys.prompt.n.actions.get("alt+enter")?.name,
+        "followUp",
       );
     });
 
@@ -7255,6 +7287,111 @@ describe("vimify", () => {
       at.press("fileStart");
       assert.deepEqual(at.cursor(), { line: 0, col: 0 });
       assert.equal(at.text(), "draft");
+    });
+
+    test("submit submits in NORMAL while INSERT keeps Pi's tui.input.newLine", () => {
+      const custom = new KeybindingsManager(TUI_KEYBINDINGS, {
+        "tui.input.newLine": "enter",
+        "tui.input.submit": [],
+      });
+      const previous = getKeybindings();
+      setKeybindings(custom);
+      try {
+        const keys = compileEditorKeys({ n: { enter: "submit" } }, custom);
+        const at = open({ keys });
+        const submitted = [];
+        at.editor.onSubmit = (text) => submitted.push(text);
+
+        at.type("one");
+        at.pressIn([keys.n], "submit");
+        at.type("two");
+        assert.equal(
+          at.text(),
+          "one\ntwo",
+          "INSERT forwards the key to Pi's tui.input.newLine",
+        );
+        assert.deepEqual(submitted, []);
+
+        at.leave();
+        at.press("deleteChar");
+        at.press("submit");
+        assert.deepEqual(submitted, ["one\ntw"]);
+        assert.equal(at.text(), "");
+        assert.deepEqual(at.cursor(), { line: 0, col: 0 });
+
+        // Still in NORMAL, and repeatChange keeps the edit rather than submit.
+        at.editor.setText("abc");
+        at.press("repeatChange");
+        assert.equal(at.text(), "ab");
+        assert.deepEqual(submitted, ["one\ntw"]);
+
+        at.editor.disableSubmit = true;
+        at.press("submit");
+        assert.equal(at.text(), "ab", "disableSubmit blocks submission");
+        assert.deepEqual(submitted, ["one\ntw"]);
+
+        at.press("insertLineEnd");
+        at.type("Z");
+        assert.equal(at.text(), "abZ");
+      } finally {
+        setKeybindings(previous);
+      }
+    });
+
+    test("followUp runs Pi's app.message.followUp handler across prompt modes", () => {
+      const keys = compileEditorKeys(
+        {
+          i: { "ctrl+q": "submit", "alt+enter": "followUp" },
+          n: { "alt+enter": "followUp" },
+          x: { "alt+enter": "followUp" },
+        },
+        keybindings,
+      );
+      const at = open({ keys });
+      const submitted = [];
+      const followUps = [];
+      at.editor.onSubmit = (text) => submitted.push(text);
+      at.editor.actionHandlers = new Map([
+        [
+          "app.message.followUp",
+          () => {
+            const text = at.editor.getText().trim();
+            if (text === "") return;
+            followUps.push(text);
+            at.editor.setText("");
+          },
+        ],
+      ]);
+
+      // In NORMAL, followUp invokes the handler, clears the bar and stays NORMAL.
+      at.type("first");
+      at.leave();
+      at.press("followUp");
+      assert.deepEqual(followUps, ["first"]);
+      assert.equal(at.text(), "");
+      at.press("insertBefore");
+
+      // In INSERT, followUp and submit both keep INSERT active.
+      at.type("second");
+      at.pressIn([keys.i], "followUp");
+      assert.deepEqual(followUps, ["first", "second"]);
+      assert.equal(at.text(), "");
+      at.type("third");
+      at.pressIn([keys.i], "submit");
+      assert.deepEqual(submitted, ["third"]);
+      assert.equal(at.text(), "");
+      at.type("fourth");
+      assert.equal(at.text(), "fourth", "still typing in INSERT");
+
+      // In Visual, followUp leaves Visual for NORMAL.
+      at.leave();
+      at.press("select");
+      at.pressIn([keys.x], "followUp");
+      assert.deepEqual(followUps, ["first", "second", "fourth"]);
+      assert.equal(at.text(), "");
+      at.press("insertBefore");
+      at.type("fifth");
+      assert.equal(at.text(), "fifth");
     });
 
     test("operators delete, change and yank with motions and objects", async () => {
