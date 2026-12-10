@@ -233,6 +233,7 @@ it is **not** the default setting:
       "shiftwidth": 2,
       "textwidth": 79,
       "autowrap": true,
+      "smartindent": true,
       "smartcase": true,
       "insertBorder": {
         "top": "thinkingMedium",
@@ -320,6 +321,7 @@ For a full reference of every action and text object, see
 | `shiftwidth`               | `2`                                                       | Columns (>= 1) shifted by `>` and `<`                                                                |
 | `textwidth`                | `79`                                                      | Columns (>= 1) `gq` and `gw` wrap Markdown prose to                                                  |
 | `autowrap`                 | `false`                                                   | Wrap INSERT text at `textwidth` as it types                                                          |
+| `smartindent`              | `false`                                                   | Auto-indent new lines and line changes with Markdown-aware indentation                               |
 | `smartcase`                | `true`                                                    | Make the search case-sensitive when the query has an uppercase character                             |
 | `insertBorder`             | `{ "top": "thinkingMedium", "bottom": "thinkingMedium" }` | Prompt bar border colors in insert mode: Pi theme token or CSS color (`#rrggbb`, `oklch(...)`, etc.) |
 

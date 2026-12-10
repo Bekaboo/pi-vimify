@@ -1034,6 +1034,25 @@ describe("vimify", () => {
       }
     });
 
+    test("vimify.opts.smartindent parses boolean overrides and rejects non-booleans", () => {
+      assert.equal(readConfig({}).smartindent, DEFAULT_OPTS.smartindent);
+      assert.equal(
+        readConfig({ vimify: { opts: { smartindent: true } } }).smartindent,
+        true,
+      );
+      assert.equal(
+        readConfig({ vimify: { opts: { smartindent: false } } }).smartindent,
+        false,
+      );
+      for (const bad of [1, "true", null]) {
+        assert.throws(
+          () => readConfig({ vimify: { opts: { smartindent: bad } } }),
+          /vimify\.opts\.smartindent/,
+          JSON.stringify(bad),
+        );
+      }
+    });
+
     test("vimify.opts.smartcase is a boolean, on unless set", () => {
       assert.equal(readConfig({}).smartcase, DEFAULT_OPTS.smartcase);
       assert.equal(readConfig({ vimify: { opts: {} } }).smartcase, true);
@@ -6667,6 +6686,7 @@ describe("vimify", () => {
       if (token === "space") return " ";
       if (token === "escape") return "\x1b";
       if (token === "enter") return "\r";
+      if (token === "shift+enter") return "\x1b[13;2u";
       if (token === "tab") return "\t";
       if (token === "backspace") return "\x7f";
       if (token === "delete") return "\x1b[3~";
@@ -6722,6 +6742,7 @@ describe("vimify", () => {
           shiftwidth: options.shiftwidth,
           textwidth: options.textwidth,
           autowrap: options.autowrap,
+          smartindent: options.smartindent,
           borderTop: options.borderTop,
           borderBottom: options.borderBottom,
           readClipboard: options.readClipboard ?? (async () => calls.clipboard),
@@ -6774,9 +6795,11 @@ describe("vimify", () => {
         pressIn([keys.n, keys.x], action);
       };
       const piPress = (binding) => {
-        for (const key of keybindings.getKeys(binding)) {
-          wrapped.handleInput(bytes(key));
+        const [key] = keybindings.getKeys(binding);
+        if (key === undefined) {
+          throw new Error(`no Pi key is bound to ${binding}`);
         }
+        wrapped.handleInput(bytes(key));
       };
       return {
         editor,
@@ -7979,6 +8002,145 @@ describe("vimify", () => {
         "```js\nconst x = 1; // this line is much longer than width\n```";
       fence.type(source);
       assert.equal(fence.text(), source);
+    });
+
+    test("smartindent aligns INSERT newlines under list, ordered and task items", () => {
+      const unordered = open({ smartindent: true });
+      unordered.type("  - item");
+      unordered.piPress("tui.input.newLine");
+      unordered.type("more");
+      unordered.piPress("tui.input.newLine");
+      unordered.type("again");
+      assert.equal(unordered.text(), "  - item\n    more\n    again");
+
+      const ordered = open({ smartindent: true });
+      ordered.type("1234. first");
+      ordered.piPress("tui.input.newLine");
+      ordered.type("aligned");
+      assert.equal(ordered.text(), "1234. first\n      aligned");
+
+      const task = open({ smartindent: true });
+      task.type("- [ ] todo");
+      task.piPress("tui.input.newLine");
+      task.type("detail");
+      assert.equal(task.text(), "- [ ] todo\n      detail");
+    });
+
+    test("smartindent handles mid-line splits and leading-whitespace splits", () => {
+      const mid = open({ smartindent: true });
+      mid.type("- alpha beta");
+      mid.leave();
+      mid.press("fileStart");
+      mid.press("wordNext");
+      mid.press("wordEnd");
+      mid.press("insertAfter");
+      mid.piPress("tui.input.newLine");
+      assert.equal(mid.text(), "- alpha\n  beta");
+      assert.deepEqual(mid.cursor(), { line: 1, col: 2 });
+
+      const lead = open({ smartindent: true });
+      lead.type("    indented");
+      lead.leave();
+      lead.press("lineStart");
+      lead.press("insertBefore");
+      lead.piPress("tui.input.newLine");
+      assert.equal(lead.text(), "\n    indented");
+      assert.deepEqual(lead.cursor(), { line: 1, col: 4 });
+    });
+
+    test("smartindent snaps a blank line after a list to shiftwidth and strips untouched indent", () => {
+      const at = open({ smartindent: true, shiftwidth: 4 });
+      at.type("1234. ddd");
+      at.piPress("tui.input.newLine");
+      assert.equal(at.text(), "1234. ddd\n      ");
+      at.piPress("tui.input.newLine");
+      assert.equal(at.text(), "1234. ddd\n\n    ");
+      at.type("eee");
+      assert.equal(at.text(), "1234. ddd\n\n    eee");
+
+      const stripped = open({ smartindent: true });
+      stripped.type("- item");
+      stripped.piPress("tui.input.newLine");
+      stripped.leave();
+      assert.equal(stripped.text(), "- item\n");
+      assert.deepEqual(stripped.cursor(), { line: 1, col: 0 });
+      stripped.press("undo");
+      assert.equal(stripped.text(), "- item");
+    });
+
+    test("smartindent keeps plain indent in fences, skips blockquote markers, and ignores paste", () => {
+      const fence = open({ smartindent: true });
+      fence.type("  ```ts");
+      fence.piPress("tui.input.newLine");
+      fence.type("- not a list");
+      fence.piPress("tui.input.newLine");
+      fence.type("next");
+      assert.equal(fence.text(), "  ```ts\n  - not a list\n  next");
+
+      const quote = open({ smartindent: true });
+      quote.type("> - quoted");
+      quote.piPress("tui.input.newLine");
+      quote.type("after");
+      assert.equal(quote.text(), "> - quoted\nafter");
+
+      const pasted = open({ smartindent: true });
+      pasted.wrapped.handleInput("\x1b[200~- item\nraw\x1b[201~");
+      assert.equal(pasted.text(), "- item\nraw");
+    });
+
+    test("smartindent applies to openBelow, openAbove, substituteLine, linewise change and repeat", () => {
+      const at = open({ smartindent: true });
+      at.type("- first");
+      at.leave();
+      at.press("openBelow");
+      at.type("cont");
+      at.leave();
+      assert.equal(at.text(), "- first\n  cont");
+
+      at.press("openBelow");
+      at.leave();
+      assert.equal(at.text(), "- first\n  cont\n");
+
+      at.press("up");
+      at.press("substituteLine");
+      at.type("replaced");
+      at.leave();
+      assert.equal(at.text(), "- first\n  replaced\n");
+
+      at.press("openAbove");
+      at.type("between");
+      at.leave();
+      assert.equal(at.text(), "- first\n  between\n  replaced\n");
+
+      const cc = open({ smartindent: true });
+      cc.type("  - child");
+      cc.leave();
+      cc.press("change");
+      cc.press("change");
+      cc.type("updated");
+      cc.leave();
+      assert.equal(cc.text(), "  updated");
+
+      const repeat = open({ smartindent: true });
+      repeat.wrapped.insertTextAtCursor("- a\n12. b");
+      repeat.leave();
+      repeat.press("fileStart");
+      repeat.press("openBelow");
+      repeat.type("x");
+      repeat.leave();
+      repeat.press("down");
+      repeat.press("repeatChange");
+      assert.equal(repeat.text(), "- a\n  x\n12. b\n    x");
+
+      const off = open({ smartindent: false });
+      off.type("- item");
+      off.piPress("tui.input.newLine");
+      off.type("plain");
+      off.leave();
+      off.press("openBelow");
+      off.type("plain2");
+      off.leave();
+      assert.equal(off.text(), "- item\nplain\nplain2");
     });
 
     test("the repeat action replays the last change and its typed text", () => {
