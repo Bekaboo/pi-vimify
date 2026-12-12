@@ -8347,6 +8347,18 @@ describe("vimify", () => {
       assert.equal(at.text(), "bac");
     });
 
+    test("a backward character delete keeps the character under the cursor", () => {
+      const at = open();
+      at.type("abcd");
+      at.leave();
+      at.press("deleteCharBackward");
+      assert.equal(at.text(), "abd");
+      assert.deepEqual(at.cursor(), { line: 0, col: 2 });
+      at.press("fileStart");
+      at.press("deleteCharBackward");
+      assert.equal(at.text(), "abd", "at the line start it deletes nothing");
+    });
+
     test("a put waits for the delete's clipboard write", async () => {
       let release;
       let clipboard = "old";

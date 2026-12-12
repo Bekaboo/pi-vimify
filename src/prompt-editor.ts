@@ -2031,19 +2031,16 @@ function runEdit(
       );
     }
     case "deleteCharBackward": {
-      let at = state.cursor;
-      for (let step = 0; step < count; step++) {
+      const end = previousPos(state, state.cursor);
+      // The character before a column-0 cursor sits on the row above, which `X`
+      // never reaches: it deletes nothing rather than joining the rows.
+      if (end === null || end.row !== state.cursor.row) return state;
+      let at = end;
+      for (let step = 1; step < count; step++) {
         if (at.col === 0) break;
         at = previousPos(state, at) ?? at;
       }
-      if (at.row === state.cursor.row && at.col === state.cursor.col) {
-        return state;
-      }
-      return deleteChars(
-        rememberChars(state, effects, at, state.cursor),
-        at,
-        state.cursor,
-      );
+      return deleteChars(rememberChars(state, effects, at, end), at, end);
     }
     case "substitute": {
       if (isVisualMode(state.mode))
