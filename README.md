@@ -342,6 +342,10 @@ Valid shapes:
 - `block`
 - `vertical`
 - `horizontal`
+- `default` (the terminal's own cursor)
+
+A mode left out keeps the shape the terminal gives it, just as naming
+`default` does.
 
 Cursor shape changes are opt-in. Leaving `cursor` unset leaves Pi's cursor
 untouched. Suggested settings to match nvim's default:

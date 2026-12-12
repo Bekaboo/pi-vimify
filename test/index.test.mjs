@@ -27,6 +27,7 @@ import {
   loadConfig,
   readConfig,
 } from "../src/config.ts";
+import { cursorWidget } from "../src/cursor.ts";
 import {
   canonicalKeyId,
   normalizeKey,
@@ -1053,7 +1054,7 @@ describe("vimify", () => {
       }
     });
 
-    test("cursor takes the shapes it is given, or none at all", () => {
+    test("cursor takes the shapes it is given, for any subset of modes", () => {
       const parse = (cursor) =>
         readConfig({ vimify: { opts: { cursor } } }).cursor;
       const shapes = {
@@ -1065,12 +1066,14 @@ describe("vimify", () => {
       };
       assert.equal(parse(undefined), undefined);
       assert.deepEqual(parse(shapes), shapes);
+      assert.deepEqual(parse({ n: "block" }), { n: "block" });
+      assert.deepEqual(parse({}), {});
+      assert.deepEqual(parse({ i: "default" }), { i: "default" });
       for (const value of [
         null,
         "vertical",
-        { n: "block" },
-        { ...shapes, v: "block" },
-        { ...shapes, i: "default" },
+        { n: "block", v: "block" },
+        { ...shapes, i: "bar" },
       ]) {
         assert.throws(() => parse(value), /vimify\.opts\.cursor/);
       }
@@ -1370,6 +1373,27 @@ describe("vimify", () => {
         () => loadConfig("/agent", () => "{ nope"),
         /settings\.json is not valid JSON/,
       );
+    });
+  });
+
+  describe("cursor", () => {
+    test("a mode without a shape takes the terminal's own cursor", () => {
+      const render = (shapes) => {
+        const written = [];
+        const widget = cursorWidget(
+          {
+            terminal: { write: (text) => written.push(text) },
+            getShowHardwareCursor: () => true,
+          },
+          shapes,
+          () => "insert",
+        );
+        widget.render();
+        return written;
+      };
+      assert.deepEqual(render({ i: "vertical" }), ["\x1b[6 q"]);
+      assert.deepEqual(render({ i: "default" }), ["\x1b[0 q"]);
+      assert.deepEqual(render({ n: "block" }), ["\x1b[0 q"]);
     });
   });
 
