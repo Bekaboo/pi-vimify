@@ -71,8 +71,7 @@ hyperlinks, or paths with your system handler.
 ### Customizability
 
 All options and keymaps can be configured and override in `settings.json`.
-Check [Configuration](https://github.com/Bekaboo/pi-vimify#configuration) for
-details.
+Check [Configuration](#configuration) for details.
 
 ## Installation
 
