@@ -1053,6 +1053,29 @@ describe("vimify", () => {
       }
     });
 
+    test("cursor takes the shapes it is given, or none at all", () => {
+      const parse = (cursor) =>
+        readConfig({ vimify: { opts: { cursor } } }).cursor;
+      const shapes = {
+        n: "block",
+        x: "block",
+        r: "horizontal",
+        i: "vertical",
+        f: "vertical",
+      };
+      assert.equal(parse(undefined), undefined);
+      assert.deepEqual(parse(shapes), shapes);
+      for (const value of [
+        null,
+        "vertical",
+        { n: "block" },
+        { ...shapes, v: "block" },
+        { ...shapes, i: "default" },
+      ]) {
+        assert.throws(() => parse(value), /vimify\.opts\.cursor/);
+      }
+    });
+
     test("vimify.opts.smartcase is a boolean, on unless set", () => {
       assert.equal(readConfig({}).smartcase, DEFAULT_OPTS.smartcase);
       assert.equal(readConfig({ vimify: { opts: {} } }).smartcase, true);

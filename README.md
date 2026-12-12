@@ -219,7 +219,7 @@ Both marks and the jumplist persist per session branch and across reloads.
 
 `pi-vimify` Can be configured in Pi's default settings file
 `~/.pi/agent/settings.json` under the `vimify` key. There are two settings:
-`opts` for simple scalar settings like in vim, and `keys` to bind keymaps to
+`opts` for editor settings, and `keys` to bind keymaps to
 actions or textobjects.
 
 The following is an example demonstrating the configure strucutre, note that
@@ -315,19 +315,57 @@ For a full reference of every action and text object, see
 
 ### Configure Options
 
-| Option                     | Default                                                   | Description                                                                                          |
-| -------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `scrolloff`                | `0`                                                       | Rows kept above and below the cursor when scrolling                                                  |
-| `shiftwidth`               | `2`                                                       | Columns (>= 1) shifted by `>` and `<`                                                                |
-| `textwidth`                | `79`                                                      | Columns (>= 1) `gq` and `gw` wrap Markdown prose to                                                  |
-| `autowrap`                 | `false`                                                   | Wrap INSERT text at `textwidth` as it types                                                          |
-| `smartindent`              | `false`                                                   | Auto-indent new lines and line changes with Markdown-aware indentation                               |
-| `smartcase`                | `true`                                                    | Make the search case-sensitive when the query has an uppercase character                             |
-| `insertBorder`             | `{ "top": "thinkingMedium", "bottom": "thinkingMedium" }` | Prompt bar border colors in insert mode: Pi theme token or CSS color (`#rrggbb`, `oklch(...)`, etc.) |
+| Option         | Default                                                   | Description                                                                                                                                                                                                                                                                                                        |
+| -------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `scrolloff`    | `0`                                                       | Rows kept above and below the cursor when scrolling                                                                                                                                                                                                                                                                |
+| `shiftwidth`   | `2`                                                       | Columns (>= 1) shifted by `>` and `<`                                                                                                                                                                                                                                                                              |
+| `textwidth`    | `79`                                                      | Columns (>= 1) `gq` and `gw` wrap Markdown prose to                                                                                                                                                                                                                                                                |
+| `autowrap`     | `false`                                                   | Wrap INSERT text at `textwidth` as it types                                                                                                                                                                                                                                                                        |
+| `smartindent`  | `false`                                                   | Auto-indent new lines and line changes with Markdown-aware indentation                                                                                                                                                                                                                                             |
+| `smartcase`    | `true`                                                    | Make the search case-sensitive when the query has an uppercase character                                                                                                                                                                                                                                           |
+| `insertBorder` | `{ "top": "thinkingMedium", "bottom": "thinkingMedium" }` | Prompt bar border colors in insert mode: Pi theme token or CSS color (`#rrggbb`, `oklch(...)`, etc.)                                                                                                                                                                                                               |
+| `cursor`       | none                                                      | Terminal cursor shape per mode; see [`cursor`](#cursor)                                                                                                                                                                                                                                                            |
 
 `pi-vimify` also follows Pi's own `hideThinkingBlock` setting (for initial
 thinking fold state), `outputPad` setting (for transcript column alignment),
 and Pi's editor keybindings inside the search input.
+
+### `cursor`
+
+`vimify.opts.cursor` sets the terminal's hardware cursor shape for each mode:
+- `n` (normal)
+- `x` (visual)
+- `r` (replace)
+- `i` (insert)
+- `f` (search prompt).
+
+Valid shapes:
+- `block`
+- `vertical`
+- `horizontal`
+
+Cursor shape changes are opt-in. Leaving `cursor` unset leaves Pi's cursor
+untouched. Suggested settings to match nvim's default:
+
+```json
+{
+  "vimify": {
+    "opts": {
+      "cursor": {
+        "n": "block",
+        "x": "block",
+        "r": "horizontal",
+        "i": "vertical",
+        "f": "vertical"
+      }
+    }
+  }
+}
+```
+
+**Notice:** Pi's top-level `showHardwareCursor` setting must be enabled for
+cursor shapes to take effect; `pi-vimify` does not enable it automatically. The
+terminal must also support cursor shape escape sequences.
 
 ## FAQ
 
