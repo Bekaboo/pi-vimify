@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/Bekaboo/pi-vimify/compare/pi-vimify-v0.8.0...pi-vimify-v0.8.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **prompt:** `X` (`deleteCharBackward`) deletes the char under cursor ([c75c391](https://github.com/Bekaboo/pi-vimify/commit/c75c3912bd02d03fca60c589c8b1d0467181fe74))
+
 ## [0.8.0](https://github.com/Bekaboo/pi-vimify/compare/pi-vimify-v0.7.0...pi-vimify-v0.8.0) (2026-12-12)
 
 
