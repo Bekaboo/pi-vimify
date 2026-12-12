@@ -1,6 +1,6 @@
 {
   "name": "pi-vimify",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "description": "Vim keys for the whole Pi TUI: a transcript reader and a modal prompt editor with one seamless cursor.",
   "keywords": [
     "pi-package",

@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.7.0](https://github.com/Bekaboo/pi-vimify/compare/pi-vimify-v0.6.2...pi-vimify-v0.7.0) (2026-12-12)
+
+
+### Features
+
+* **config:** add `cursor` option to change cursor shape for modes ([1b79617](https://github.com/Bekaboo/pi-vimify/commit/1b79617126b4d4f6e80d0d11a0c5ca6380aa0a73)), closes [#7](https://github.com/Bekaboo/pi-vimify/issues/7)
+* **config:** add `vimify.opts.smartindent` ([8eb6fb4](https://github.com/Bekaboo/pi-vimify/commit/8eb6fb494ad79e6989be08a625c5cbbd7638a209))
+* **config:** let `vimify.opts.cursor` omit modes; add `default` shape ([974dba2](https://github.com/Bekaboo/pi-vimify/commit/974dba2eeca2124dd68a750acfa141b21bd7e937))
+
 ## [0.6.2](https://github.com/Bekaboo/pi-vimify/compare/pi-vimify-v0.6.1...pi-vimify-v0.6.2) (2026-12-10)
 
 
