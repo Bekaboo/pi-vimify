@@ -780,29 +780,39 @@ describe("vimify", () => {
       assert.equal(canonicalKeyId("cmd+a"), undefined);
     });
 
-    /** The text objects by name, which resolve only after an operator. */
-    const objectNames = new Set(
-      [...keymap.n.objects.actions.values()].map((object) => object.name),
-    );
+    /** Both zones' key maps, the transcript's and the prompt's, from the defaults alone. */
+    const defaultMaps = {
+      transcript: compileKeys(),
+      prompt: compileEditorKeys(),
+    };
 
     test("every default key reaches the action or object it names", () => {
-      for (const [spec, name] of Object.entries(DEFAULT_KEYS.transcript.n)) {
-        const tokens = parseKeySpec(spec);
-        const objects = objectNames.has(name);
-        let pending = [];
-        let reached;
-        for (const token of tokens) {
-          // A single key runs at once in a visual mode, which is how `y` fires.
-          const resolution = resolveKeys(
-            objects ? keymap.n.objects : keymap.n,
-            pending,
-            token,
-            !objects && tokens.length === 1,
+      for (const [zone, maps] of Object.entries(defaultMaps)) {
+        for (const [mode, defaults] of Object.entries(DEFAULT_KEYS[zone])) {
+          const map = maps[mode];
+          /** The text objects by name, which resolve only after an operator. */
+          const objectNames = new Set(
+            [...map.objects.actions.values()].map((object) => object.name),
           );
-          pending = resolution.pending;
-          reached = resolution.action ?? reached;
+          for (const [spec, name] of Object.entries(defaults)) {
+            const tokens = parseKeySpec(spec);
+            const objects = objectNames.has(name);
+            let pending = [];
+            let reached;
+            for (const token of tokens) {
+              // A single key runs at once in a visual mode, which is how `y` fires.
+              const resolution = resolveKeys(
+                objects ? map.objects : map,
+                pending,
+                token,
+                !objects && tokens.length === 1,
+              );
+              pending = resolution.pending;
+              reached = resolution.action ?? reached;
+            }
+            assert.equal(reached, name, `${zone}.${mode}: ${name} on ${spec}`);
+          }
         }
-        assert.equal(reached, name, `${name} on ${spec}`);
       }
     });
 
