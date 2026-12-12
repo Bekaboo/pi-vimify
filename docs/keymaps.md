@@ -27,7 +27,7 @@ before it can interrupt. INSERT binds `cancel` to `escape`, `ctrl+[` and
 
 | Action             | Keys                                        | Description                                              |
 | ------------------ | ------------------------------------------- | -------------------------------------------------------- |
-| `left`             | `h`, `left`                                 | Left                                                     |
+| `left`             | `h`, `backspace`, `ctrl+h`, `left`          | Left                                                     |
 | `right`            | `l`, `right`                                | Right                                                    |
 | `down`             | `down`, `enter` (transcript, prompt visual) | Down, staying in the prompt                              |
 | `up`               | `up`                                        | Up, staying in the prompt                                |
