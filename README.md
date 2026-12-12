@@ -125,6 +125,7 @@ respect `vimify.opts.scrolloff` setting.
 | Keys                                 | Action                                                               |
 | ------------------------------------ | -------------------------------------------------------------------- |
 | `h`/`j`/`k`/`l`, arrows              | Left/down/up/right (`j`/`k` cycle prompt history at edges in prompt) |
+| `enter` (transcript, prompt visual)  | Down                                                                 |
 | `gj`/`gk`, `g<down>`/`g<up>`         | Down/up by screen row                                                |
 | `w`/`b`/`e`, `W`/`B`/`E`, `ge`/`gE`  | Word and WORD motions                                                |
 | `0`/`$`, `g0`/`g$`                   | Line start/end, screen row start/end                                 |
@@ -152,6 +153,7 @@ respect `vimify.opts.scrolloff` setting.
 | `gq`/`gw`                      | Reflow text to `vimify.opts.textwidth`                             |
 | `u`/`ctrl+r`, `.`              | Undo, redo, repeat last change                                     |
 | `g;`/`g,`                      | Walk change list older/newer                                       |
+| `enter` (prompt normal)        | Submit the prompt to Pi                                            |
 
 ### Visual Selection, Text Objects, and Clipboard
 

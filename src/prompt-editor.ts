@@ -162,6 +162,10 @@ interface PromptCursor {
 
 interface EditorLike {
   handleInput(data: string): void;
+  /** Pi's own submit: it hands the bar's text over and clears the bar. */
+  submitValue(): void;
+  /** Pi's app-level keys, where its follow-up key is registered. */
+  actionHandlers?: ReadonlyMap<string, () => void>;
   /** Pi's click handler: it moves the caret and picks the open autocomplete's row. */
   handleMouse?(event: TuiMouseEvent): TuiMouseEventResult | undefined;
   /** Whether Pi last gave this editor the keyboard; a dialog or an overlay takes it away. */
@@ -354,6 +358,11 @@ class PromptSession {
   private searchOverlay: { hide(): void } | null = null;
   /** The overlay options that place that box, updated before every frame. */
   private searchBoxOptions: Record<string, unknown> | null = null;
+  /**
+   * Whether Pi's own submit or follow-up key emptied the bar last: the text it
+   * took is gone because Pi has it, not because an edit `.` could repeat did.
+   */
+  private piClearedBar = false;
 
   constructor(
     editor: EditorLike,
@@ -401,6 +410,8 @@ class PromptSession {
       displayMove: (state, action, count) =>
         this.displayMove(state, action, count),
       historyStep: (direction) => this.historyStep(direction),
+      submit: () => this.submitBar(),
+      followUp: () => this.followUpBar(),
     };
     this.runner = promptRunner(hooks);
     this.operator = promptOperator(hooks);
@@ -531,8 +542,41 @@ class PromptSession {
     };
   }
 
+  /**
+   * Submit the bar to Pi, as its own submit key does.
+   *
+   * @returns The state the empty bar leaves behind.
+   */
+  private submitBar(): State {
+    this.piClearedBar = true;
+    this.editor.submitValue();
+    return this.readState("normal");
+  }
+
+  /**
+   * Queue the bar as a follow-up message, as Pi's own follow-up key does.
+   *
+   * @returns The state the empty bar leaves behind.
+   */
+  private followUpBar(): State {
+    this.piClearedBar = true;
+    this.editor.actionHandlers?.get("app.message.followUp")?.();
+    return this.readState("normal");
+  }
+
+  /**
+   * Whether Pi's own key emptied the bar last, clearing the mark: its text is
+   * no change `.` could repeat.
+   */
+  private piCleared(): boolean {
+    const cleared = this.piClearedBar;
+    this.piClearedBar = false;
+    return cleared;
+  }
+
   /** Record what an INSERT command changed, for the change list. */
   private noteInsertChange(before: string): void {
+    if (this.piCleared()) return;
     if (this.replaying || this.editor.getText() === before) return;
     this.recordChange(this.state.cursor);
   }
@@ -1171,6 +1215,10 @@ class PromptSession {
   /** Keep the keys that made a change, or drop the ones a motion left. */
   private noteChange(before: string): void {
     if (this.replaying) return;
+    if (this.piCleared()) {
+      this.pendingRecord = [];
+      return;
+    }
     if (this.suppressRecord) {
       this.suppressRecord = false;
       this.pendingRecord = [];
@@ -1751,6 +1799,10 @@ interface PromptHooks {
   ): State | null;
   /** Pi's previous (-1) or next (1) prompt, when the cursor is at that edge. */
   historyStep(direction: 1 | -1): State;
+  /** Submit the bar to Pi, as its own submit key does. */
+  submit(): State;
+  /** Queue the bar as a follow-up message, as Pi's follow-up key does. */
+  followUp(): State;
 }
 
 /** Remember the characters a plain edit takes, before taking them. */
@@ -2091,6 +2143,10 @@ function runEdit(
       return isVisualMode(state.mode)
         ? leaveVisual(state)
         : { ...state, pending: [], count: null };
+    case "submit":
+      return hooks.submit();
+    case "followUp":
+      return hooks.followUp();
     default:
       return undefined;
   }

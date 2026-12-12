@@ -29,7 +29,8 @@
  *     anywhere
  * - Move:
  *   - `j`/`k` by a line of the message, `gj`/`gk` (also `g<down>`/`g<up>`)
- *     by a row of the screen
+ *     by a row of the screen; `enter` moves down in the transcript and in a
+ *     selection
  *   - `w`, `b`, `e`, the WORDS `W`, `B`, `E`, and `ge`/`gE` back
  *   - `0` and `$` within one line, `g0` and `g$` within one row; `gg`/`G` to
  *     the ends of the buffer or, given a count, to that line, `{`/`}` between
@@ -57,6 +58,9 @@
  *   - `gi` resumes at the last insert, `gI` inserts before the line's indent
  *   - `j`/`k` at the last or first line bring Pi's next or previous prompt
  *     into the bar, as its own arrows do in INSERT
+ * - Send (the prompt's NORMAL mode):
+ *   - `enter` hands the bar to Pi (`submit`); `followUp` queues it as a
+ *     follow-up message, as Pi's own key does
  * - Scrolling:
  *   - `ctrl+d`/`ctrl+u` half of one, `ctrl+f`/`ctrl+b` a whole one
  *   - `ctrl+e`/`ctrl+y` a single one

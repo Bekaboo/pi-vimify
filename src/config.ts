@@ -79,6 +79,7 @@ export const DEFAULT_KEYS: {
 } = {
   transcript: {
     n: {
+      "enter": "down",
       "down": "down",
       "up": "up",
       "j": "downOrNextPrompt",
@@ -225,6 +226,7 @@ export const DEFAULT_KEYS: {
       "a": "closeInsertAfter",
     },
     x: {
+      "enter": "down",
       "down": "down",
       "up": "up",
       "j": "downOrNextPrompt",
@@ -473,6 +475,7 @@ export const DEFAULT_KEYS: {
       "ZQ": "quitForce",
       "ZR": "restart",
       "escape": "toTranscript",
+      "enter": "submit",
       "ctrl+c": "interrupt",
       "iw": "innerWord",
       "aw": "outerWord",
@@ -551,6 +554,7 @@ export const DEFAULT_KEYS: {
       "g,": "changeNewer",
     },
     x: {
+      "enter": "down",
       "down": "down",
       "up": "up",
       "j": "downOrNextPrompt",

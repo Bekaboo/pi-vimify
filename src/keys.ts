@@ -144,8 +144,8 @@ export const READER_ACTIONS = [
   "interrupt",
 ] as const;
 /**
- * The prompt editor's edits, by name. The reader never dispatches them: its
- * transcript has nothing to edit.
+ * The prompt editor's own actions, by name: its edits, and the ones that hand
+ * the bar to Pi. The reader never dispatches them.
  */
 export const PROMPT_ACTIONS = [
   "insertBefore",
@@ -179,15 +179,17 @@ export const PROMPT_ACTIONS = [
   "repeatChange",
   "changeOlder",
   "changeNewer",
+  "submit",
+  "followUp",
 ] as const;
 
 /** Everything the reader can do. */
 export type ReaderAction = (typeof READER_ACTIONS)[number];
 
-/** Everything only the prompt editor can do: its editing keys. */
+/** Everything only the prompt editor can do: its edits, and handing the bar to Pi. */
 export type PromptAction = (typeof PROMPT_ACTIONS)[number];
 
-/** Everything a keymap can dispatch: the reader's actions and the prompt's edits. */
+/** Everything a keymap can dispatch: the reader's actions and the prompt's own. */
 export type Action = ReaderAction | PromptAction;
 
 /** Everything a mode's table can name as a text object by default. */
@@ -296,7 +298,7 @@ export const ACTIONS: ReadonlyMap<string, ActionDefinition> = new Map([
           : READER_ONLY_ACTIONS.has(name)
             ? ["reader"]
             : ["reader", "prompt"],
-        // The prompt editor runs its editing keys itself; the reader's switch runs
+        // The prompt editor runs its own actions itself; the reader's switch runs
         // the rest, and leaves a prompt-only name alone.
         run: (state, action, effects, count, styled) =>
           runAction(state, action as Action, effects, count, styled),

@@ -25,58 +25,58 @@ before it can interrupt. INSERT binds `cancel` to `escape`, `ctrl+[` and
 
 ## Moving and Scrolling
 
-| Action             | Keys                 | Description                                              |
-| ------------------ | -------------------- | -------------------------------------------------------- |
-| `left`             | `h`, `left`          | Left                                                     |
-| `right`            | `l`, `right`         | Right                                                    |
-| `down`             | `down`               | Down, staying in the prompt                              |
-| `up`               | `up`                 | Up, staying in the prompt                                |
-| `downOrNextPrompt` | `j`                  | Down, or the next prompt at the last line                |
-| `upOrPrevPrompt`   | `k`                  | Up, or the previous prompt at the first line             |
-| `displayDown`      | `gj`, `g<down>`      | Down by screen row                                       |
-| `displayUp`        | `gk`, `g<up>`        | Up by screen row                                         |
-| `wordNext`         | `w`                  | Next word                                                |
-| `wordPrev`         | `b`                  | Previous word                                            |
-| `wordEnd`          | `e`                  | End of word                                              |
-| `bigWordNext`      | `W`                  | Next WORD                                                |
-| `bigWordPrev`      | `B`                  | Previous WORD                                            |
-| `bigWordEnd`       | `E`                  | End of WORD                                              |
-| `wordEndBack`      | `ge`                 | End of the previous word                                 |
-| `bigWordEndBack`   | `gE`                 | End of the previous WORD                                 |
-| `lineStart`        | `0`, `home`          | Line start                                               |
-| `lineEnd`          | `$`, `end`           | Line end                                                 |
-| `displayLineStart` | `g0`                 | Screen row start                                         |
-| `displayLineEnd`   | `g$`                 | Screen row end                                           |
-| `fileStart`        | `gg`                 | Buffer start                                             |
-| `fileEnd`          | `G`                  | Buffer end                                               |
-| `percentJump`      | none                 | `[count]` percent down the buffer (`%` with a count)     |
-| `screenTop`        | `H`                  | Top of the viewport (`scrolloff`-aware)                  |
-| `screenMiddle`     | `M`                  | Middle of the viewport (`scrolloff`-aware)               |
-| `screenBottom`     | `L`                  | Bottom of the viewport (`scrolloff`-aware)               |
-| `charNext`         | `f`                  | Character search forward on the line                     |
-| `charPrev`         | `F`                  | Character search backward on the line                    |
-| `tillNext`         | `t`                  | Character search forward, one character short of the hit |
-| `tillPrev`         | `T`                  | Character search backward, one character past the hit    |
-| `charNextRepeat`   | `;`                  | Repeat the character search                              |
-| `charPrevRepeat`   | `,`                  | Repeat the character search backward                     |
-| `matchBracket`     | `%`                  | Matching bracket                                         |
-| `paragraphNext`    | `}`                  | Next paragraph                                           |
-| `paragraphPrev`    | `{`                  | Previous paragraph                                       |
-| `sentenceNext`     | `)`                  | Next sentence                                            |
-| `sentencePrev`     | `(`                  | Previous sentence                                        |
-| `sectionNext`      | `]]`                 | Start of the next conversation section (reader only)     |
-| `sectionPrev`      | `[[`                 | Start of the previous conversation section (reader only) |
-| `sectionEndNext`   | `][`                 | End of the next conversation section (reader only)       |
-| `sectionEndPrev`   | `[]`                 | End of the previous conversation section (reader only)   |
-| `halfPageDown`     | `ctrl+d`             | Half page down                                           |
-| `halfPageUp`       | `ctrl+u`             | Half page up                                             |
-| `pageDown`         | `ctrl+f`, `pageDown` | Full page down                                           |
-| `pageUp`           | `ctrl+b`, `pageUp`   | Full page up                                             |
-| `scrollDown`       | `ctrl+e`             | Scroll the viewport one row down                         |
-| `scrollUp`         | `ctrl+y`             | Scroll the viewport one row up                           |
-| `topLine`          | `zt`                 | Align the cursor row to the top of the viewport          |
-| `centerLine`       | `zz`                 | Align the cursor row to the middle of the viewport       |
-| `bottomLine`       | `zb`                 | Align the cursor row to the bottom of the viewport       |
+| Action             | Keys                                        | Description                                              |
+| ------------------ | ------------------------------------------- | -------------------------------------------------------- |
+| `left`             | `h`, `left`                                 | Left                                                     |
+| `right`            | `l`, `right`                                | Right                                                    |
+| `down`             | `down`, `enter` (transcript, prompt visual) | Down, staying in the prompt                              |
+| `up`               | `up`                                        | Up, staying in the prompt                                |
+| `downOrNextPrompt` | `j`                                         | Down, or the next prompt at the last line                |
+| `upOrPrevPrompt`   | `k`                                         | Up, or the previous prompt at the first line             |
+| `displayDown`      | `gj`, `g<down>`                             | Down by screen row                                       |
+| `displayUp`        | `gk`, `g<up>`                               | Up by screen row                                         |
+| `wordNext`         | `w`                                         | Next word                                                |
+| `wordPrev`         | `b`                                         | Previous word                                            |
+| `wordEnd`          | `e`                                         | End of word                                              |
+| `bigWordNext`      | `W`                                         | Next WORD                                                |
+| `bigWordPrev`      | `B`                                         | Previous WORD                                            |
+| `bigWordEnd`       | `E`                                         | End of WORD                                              |
+| `wordEndBack`      | `ge`                                        | End of the previous word                                 |
+| `bigWordEndBack`   | `gE`                                        | End of the previous WORD                                 |
+| `lineStart`        | `0`, `home`                                 | Line start                                               |
+| `lineEnd`          | `$`, `end`                                  | Line end                                                 |
+| `displayLineStart` | `g0`                                        | Screen row start                                         |
+| `displayLineEnd`   | `g$`                                        | Screen row end                                           |
+| `fileStart`        | `gg`                                        | Buffer start                                             |
+| `fileEnd`          | `G`                                         | Buffer end                                               |
+| `percentJump`      | none                                        | `[count]` percent down the buffer (`%` with a count)     |
+| `screenTop`        | `H`                                         | Top of the viewport (`scrolloff`-aware)                  |
+| `screenMiddle`     | `M`                                         | Middle of the viewport (`scrolloff`-aware)               |
+| `screenBottom`     | `L`                                         | Bottom of the viewport (`scrolloff`-aware)               |
+| `charNext`         | `f`                                         | Character search forward on the line                     |
+| `charPrev`         | `F`                                         | Character search backward on the line                    |
+| `tillNext`         | `t`                                         | Character search forward, one character short of the hit |
+| `tillPrev`         | `T`                                         | Character search backward, one character past the hit    |
+| `charNextRepeat`   | `;`                                         | Repeat the character search                              |
+| `charPrevRepeat`   | `,`                                         | Repeat the character search backward                     |
+| `matchBracket`     | `%`                                         | Matching bracket                                         |
+| `paragraphNext`    | `}`                                         | Next paragraph                                           |
+| `paragraphPrev`    | `{`                                         | Previous paragraph                                       |
+| `sentenceNext`     | `)`                                         | Next sentence                                            |
+| `sentencePrev`     | `(`                                         | Previous sentence                                        |
+| `sectionNext`      | `]]`                                        | Start of the next conversation section (reader only)     |
+| `sectionPrev`      | `[[`                                        | Start of the previous conversation section (reader only) |
+| `sectionEndNext`   | `][`                                        | End of the next conversation section (reader only)       |
+| `sectionEndPrev`   | `[]`                                        | End of the previous conversation section (reader only)   |
+| `halfPageDown`     | `ctrl+d`                                    | Half page down                                           |
+| `halfPageUp`       | `ctrl+u`                                    | Half page up                                             |
+| `pageDown`         | `ctrl+f`, `pageDown`                        | Full page down                                           |
+| `pageUp`           | `ctrl+b`, `pageUp`                          | Full page up                                             |
+| `scrollDown`       | `ctrl+e`                                    | Scroll the viewport one row down                         |
+| `scrollUp`         | `ctrl+y`                                    | Scroll the viewport one row up                           |
+| `topLine`          | `zt`                                        | Align the cursor row to the top of the viewport          |
+| `centerLine`       | `zz`                                        | Align the cursor row to the middle of the viewport       |
+| `bottomLine`       | `zb`                                        | Align the cursor row to the bottom of the viewport       |
 
 ## Prompt Editing
 
@@ -113,6 +113,13 @@ before it can interrupt. INSERT binds `cancel` to `escape`, `ctrl+[` and
 | `repeatChange`        | `.`       | Repeat the last change                                                         |
 | `changeOlder`         | `g;`      | Walk the change list older                                                     |
 | `changeNewer`         | `g,`      | Walk the change list newer                                                     |
+
+## Handing the Prompt to Pi
+
+| Action     | Keys    | Description                                        |
+| ---------- | ------- | -------------------------------------------------- |
+| `submit`   | `enter` | Submit the bar to Pi (prompt only)                 |
+| `followUp` | none    | Queue the bar as a follow-up message (prompt only) |
 
 ## Visual Selection, Text Objects, and Clipboard
 

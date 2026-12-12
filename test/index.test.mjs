@@ -6764,12 +6764,26 @@ describe("vimify", () => {
         notified: [],
         left: [],
         interrupted: 0,
+        submitted: [],
+        followedUp: [],
         clipboard: options.clipboard,
         overlays: [],
       };
       const ref = { current: undefined };
       const editor = new Editor(tui(calls.overlays, ref, options), theme);
       ref.current = editor;
+      // Pi's own submit and follow-up handlers: both hand the bar's text over
+      // and clear it, which is all the prompt editor relies on.
+      editor.onSubmit = (text) => calls.submitted.push(text);
+      editor.actionHandlers = new Map([
+        [
+          "app.message.followUp",
+          () => {
+            calls.followedUp.push(editor.getText());
+            editor.setText("");
+          },
+        ],
+      ]);
       let factory = () => editor;
       const ui = {
         getEditorComponent: () => factory,
@@ -8577,16 +8591,39 @@ describe("vimify", () => {
       assert.equal(at.text(), "alXpha");
     });
 
-    test("a key Pi handles does not leave NORMAL's state behind", () => {
-      const at = open();
+    test("submit hands the bar to Pi and leaves NORMAL reading the empty prompt", () => {
+      const at = open({ keys: compilePrompt({ submit: "ctrl+q" }) });
       at.type("alpha");
       at.leave();
-      at.wrapped.handleInput("\r");
-      assert.equal(at.text(), "", "Pi submitted and cleared the prompt");
+      at.press("submit");
+      assert.deepEqual(at.calls.submitted, ["alpha"]);
+      assert.equal(at.text(), "");
       at.press("insertBefore");
       at.type("X");
       at.leave();
       assert.equal(at.text(), "X");
+    });
+
+    test("followUp hands the bar to Pi's own follow-up key", () => {
+      const at = open({ keys: compilePrompt({ followUp: "ctrl+q" }) });
+      at.type("alpha");
+      at.leave();
+      at.press("followUp");
+      assert.deepEqual(at.calls.followedUp, ["alpha"]);
+      assert.equal(at.text(), "");
+    });
+
+    test("a submitted bar leaves no change for the repeat action", () => {
+      const at = open({ keys: compilePrompt({ submit: "ctrl+q" }) });
+      at.type("alpha");
+      at.leave();
+      at.press("submit");
+      at.press("repeatChange");
+      assert.deepEqual(
+        at.calls.submitted,
+        ["alpha"],
+        "the repeat did not submit again",
+      );
     });
 
     test("insert mode accepts every Pi editor key", () => {
