@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.0](https://github.com/Bekaboo/pi-vimify/compare/pi-vimify-v0.7.0...pi-vimify-v0.8.0) (2026-12-12)
+
+
+### Features
+
+* **config:** bind `backspace` and `ctrl+h` to `left` ([bf2dedb](https://github.com/Bekaboo/pi-vimify/commit/bf2dedb3a949ea914a16f94224e2b086a6a9aab2))
+* **prompt:** add `submit` and `followUp` actions; map `enter` key properly ([dfe6e97](https://github.com/Bekaboo/pi-vimify/commit/dfe6e97763ce3fbad9ad182a8d9a9b9d4195d672))
+
 ## [0.7.0](https://github.com/Bekaboo/pi-vimify/compare/pi-vimify-v0.6.2...pi-vimify-v0.7.0) (2026-12-12)
 
 
