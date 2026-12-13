@@ -73,6 +73,7 @@ import type {
   ActionEffects,
   Click,
   Leave,
+  Mode,
   OpenTarget,
   OperatorApplier,
   OperatorRange,
@@ -152,6 +153,8 @@ export interface PromptOptions {
    */
   readonly borderTop?: ((text: string) => string) | null;
   readonly borderBottom?: ((text: string) => string) | null;
+  /** Called whenever the prompt's vim mode changes outside `.` replay. */
+  readonly onModeChange?: (mode: Mode) => void;
 }
 
 /** Where a caret sits in a prompt: the row, and the cell within that row. */
@@ -238,6 +241,11 @@ function editorUndo(editor: EditorLike): UndoStackLike | undefined {
 
 /** The prompt editor the wrapper below last built, when it built one. */
 let promptEditor: PromptSession | undefined;
+
+/** The prompt's current vim mode, regardless of editor focus. */
+export function promptMode(): Mode | undefined {
+  return promptEditor?.mode();
+}
 
 /** The prompt only owns the terminal cursor while its editor has focus. */
 export function promptCursorMode(): State["mode"] | undefined {
@@ -390,9 +398,11 @@ class PromptSession {
       style: options.style ?? DEFAULT_STYLE,
       borderTop: options.borderTop ?? null,
       borderBottom: options.borderBottom ?? null,
+      onModeChange: options.onModeChange ?? (() => {}),
     };
     this.style = this.options.style;
     this.state = this.readState("insert");
+    this.options.onModeChange(this.state.mode);
     const hooks: PromptHooks = {
       shiftwidth: this.options.shiftwidth,
       textwidth: this.options.textwidth,
@@ -455,9 +465,18 @@ class PromptSession {
     this.startInsert("a");
   }
 
+  /** Update the prompt's state and report mode changes outside `.` replay. */
+  private setState(next: State): void {
+    const previous = this.state.mode;
+    this.state = next;
+    if (!this.replaying && next.mode !== previous) {
+      this.options.onModeChange(next.mode);
+    }
+  }
+
   /** Start INSERT from the editor's caret, recording `key` for `.`. */
   private startInsert(key: "i" | "a"): void {
-    this.state = this.readState("insert");
+    this.setState(this.readState("insert"));
     this.insertKeys = [];
     this.autoIndentedRow = null;
     this.replaceOriginal = [];
@@ -472,6 +491,10 @@ class PromptSession {
       return;
     }
     this.inputNormal(data);
+  }
+
+  mode(): Mode {
+    return this.state.mode;
   }
 
   cursorMode(): State["mode"] | undefined {
@@ -610,7 +633,7 @@ class PromptSession {
       run: this.runner,
       operate: this.operator,
     });
-    this.state = next;
+    this.setState(next);
     this.writeState(next);
     this.noteInsertChange(before);
     this.syncSearchBox();
@@ -627,7 +650,7 @@ class PromptSession {
     }
     // The command ended the insert: its caret names a character again, and the
     // change `.` repeats is the text typed up to here.
-    this.state = this.endInsert(place(next, next.lines, next.cursor));
+    this.setState(this.endInsert(place(next, next.lines, next.cursor)));
     this.writeState(this.state);
     this.collapseBlockUndo();
   }
@@ -877,10 +900,12 @@ class PromptSession {
     this.stripAutoIndent();
     const finished = this.endInsert(this.readState("normal"));
     const col = finished.cursor.col > 0 ? finished.cursor.col - 1 : 0;
-    this.state = move(finished, {
-      row: finished.cursor.row,
-      col: clampCol(finished, finished.cursor.row, col),
-    });
+    this.setState(
+      move(finished, {
+        row: finished.cursor.row,
+        col: clampCol(finished, finished.cursor.row, col),
+      }),
+    );
     this.writeState(this.state);
     this.collapseBlockUndo();
   }
@@ -991,7 +1016,7 @@ class PromptSession {
         this.beginInsert(next);
         continue;
       }
-      this.state = next;
+      this.setState(next);
       this.writeState(next);
       this.noteChange(before);
     }
@@ -1318,7 +1343,7 @@ class PromptSession {
     }
     if (isVisualMode(clean.mode)) {
       const next = replaceSelectedChars(clean, char);
-      this.state = next;
+      this.setState(next);
       this.writeState(next);
       return;
     }
@@ -1443,7 +1468,7 @@ class PromptSession {
     if (block && this.undoDepth() === before) {
       this.editor.pushUndoSnapshot?.();
     }
-    this.state = state;
+    this.setState(state);
     this.blockUndoKeep = block ? this.undoDepth() : null;
     this.replaceOriginal =
       state.mode === "replace"
@@ -1601,7 +1626,7 @@ class PromptSession {
       cursor: { line: this.state.cursor.row, col: this.state.cursor.col },
     });
     this.editor.undo?.();
-    this.state = this.readState("normal");
+    this.setState(this.readState("normal"));
     this.writeCursor(this.state.cursor);
     this.suppressRecord = true;
     return this.state;
@@ -1626,7 +1651,7 @@ class PromptSession {
       },
     };
     this.writeState(restored);
-    this.state = restored;
+    this.setState(restored);
     this.redoing = false;
     this.suppressRecord = true;
     return restored;
@@ -1711,7 +1736,7 @@ class PromptSession {
         next = { ...next, register: removed };
       }
     }
-    this.state = next;
+    this.setState(next);
     this.writeState(next);
     this.editor.tui?.requestRender?.();
     if (!this.replaying) {

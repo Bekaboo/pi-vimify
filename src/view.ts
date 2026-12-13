@@ -50,6 +50,7 @@ import type {
   FoldAllMode,
   FoldMode,
   Leave,
+  Mode,
   OpenTarget,
   PromptEntry,
   State,
@@ -156,6 +157,8 @@ interface ReaderDeps {
    * False when a running response blocks it and the request is not forced.
    */
   leave(request: Leave): boolean;
+  /** Called whenever the reader's vim mode changes. */
+  onModeChange?(mode: Mode): void;
   style?: PaintStyle;
 }
 
@@ -301,6 +304,9 @@ export class ReaderView implements Component {
   private dispatch(next: State): void {
     const previous = this.state;
     this.state = next;
+    if (next.mode !== previous.mode) {
+      this.deps.onModeChange?.(next.mode);
+    }
     this.sync();
     if (recordChanged(previous, this.state)) {
       this.deps.keep?.(recordOf(this.state));

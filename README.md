@@ -216,6 +216,44 @@ Both marks and the jumplist persist per session branch and across reloads.
 | `ZQ` | Quit Pi immediately, aborting any active response                               |
 | `ZR` | Reload Pi (`[count]ZR` starts a fresh session; `9ZR` forces it while streaming) |
 
+## Events
+
+`pi-vimify` emits `vimify:ModeChanged` on `pi.events` whenever the active mode
+changes.
+
+Possible modes:
+- `normal`
+- `insert`
+- `replace`
+- `search`
+- `visual`
+- `visual-line`
+- `visual-block`
+
+To play with it:
+
+```typescript
+import type {
+  ExtensionAPI,
+  ExtensionContext,
+} from "@earendil-works/pi-coding-agent";
+
+export default function (pi: ExtensionAPI) {
+  let ctx: ExtensionContext | undefined;
+  pi.on("session_start", (_event, currentCtx) => {
+    ctx = currentCtx;
+  });
+
+  pi.events.on("vimify:ModeChanged", (event) => {
+    const { mode, previousMode } = event as {
+      mode: string;
+      previousMode: string;
+    };
+    ctx?.ui.notify(`Mode changed: ${previousMode} -> ${mode}`, "info");
+  });
+}
+```
+
 ## Configuration
 
 `pi-vimify` Can be configured in Pi's default settings file

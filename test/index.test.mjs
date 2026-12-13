@@ -47,7 +47,7 @@ const resolveKeys = (keymap, pending, token, immediate = false) => {
 };
 
 import { handleKey } from "../src/dispatch.ts";
-import vimify from "../src/index.ts";
+import vimify, { MODE_CHANGED_EVENT } from "../src/index.ts";
 import { MarksFinder } from "../src/marks.ts";
 import {
   borderPaint,
@@ -8888,6 +8888,7 @@ describe("vimify", () => {
           registerCommand: (name, options) => commands.set(name, options),
           sendUserMessage: (content, options) => sent.push([content, options]),
           on,
+          events: { emit: () => {}, on: () => () => {} },
         });
         assert.equal(
           (listeners.get("session_start") ?? []).length,
@@ -9091,6 +9092,7 @@ describe("vimify", () => {
             listeners.set(event, list);
             return () => {};
           },
+          events: { emit: () => {}, on: () => () => {} },
         });
 
         // The prompt editor the session start installs, with a real editor
@@ -9239,6 +9241,7 @@ describe("vimify", () => {
           on,
           appendEntry: (customType, data) =>
             appended.push({ type: "custom", customType, data }),
+          events: { emit: () => {}, on: () => () => {} },
         });
         assert.equal(
           (listeners.get("session_tree") ?? []).length,
@@ -9382,6 +9385,182 @@ describe("vimify", () => {
           "No marks: press m<char> while reading",
           "warning",
         ]);
+      } finally {
+        if (previous === undefined) delete process.env.PI_CODING_AGENT_DIR;
+        else process.env.PI_CODING_AGENT_DIR = previous;
+        rmSync(agentDir, { recursive: true, force: true });
+      }
+    });
+
+    test("emits vimify:ModeChanged on real mode transitions across prompt and reader, suppressing repeat replay", async () => {
+      const agentDir = mkdtempSync(join(tmpdir(), "vimify-"));
+      const previous = process.env.PI_CODING_AGENT_DIR;
+      process.env.PI_CODING_AGENT_DIR = agentDir;
+      try {
+        const commands = new Map();
+        const listeners = new Map();
+        const emitted = [];
+        vimify({
+          registerCommand: (name, options) => commands.set(name, options),
+          sendUserMessage: () => {},
+          on: (event, handler) => {
+            const list = listeners.get(event) ?? [];
+            list.push(handler);
+            listeners.set(event, list);
+            return () => {};
+          },
+          events: {
+            emit: (channel, data) => emitted.push([channel, data]),
+            on: () => () => {},
+          },
+        });
+
+        const promptTheme = {
+          borderColor: (text) => text,
+          selectList: {},
+          colors: {
+            thinkingMedium: { kind: "rgb", r: 97, g: 133, b: 204 },
+          },
+          style: (text) => text,
+        };
+        const editor = new Editor(
+          { terminal: { rows: 24, columns: 80 }, requestRender: () => {} },
+          promptTheme,
+        );
+        let factory = () => editor;
+        listeners.get("session_start")[0](
+          { type: "session_start", reason: "startup" },
+          {
+            mode: "tui",
+            cwd: agentDir,
+            sessionManager: { getBranch: () => [] },
+            ui: {
+              theme: promptTheme,
+              notify: () => {},
+              getEditorComponent: () => factory,
+              setEditorComponent: (next) => {
+                factory = next;
+              },
+            },
+          },
+        );
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        const wrapped = factory();
+
+        const keys = compilePrompt(
+          {},
+          {},
+          new KeybindingsManager(TUI_KEYBINDINGS),
+        );
+        const tokenBytes = (token) => {
+          if (token.length === 1) return token;
+          if (token === "escape") return "\x1b";
+          if (token === "enter") return "\r";
+          if (token.startsWith("ctrl+") && token.length === 6) {
+            return String.fromCharCode(token.charCodeAt(5) - 96);
+          }
+          return token;
+        };
+        const pressIn = (mode, action) => {
+          for (const [joined, owner] of keys[mode].actions) {
+            if (owner.name !== action) continue;
+            for (const token of joined.split("\u0000")) {
+              wrapped.handleInput(tokenBytes(token));
+            }
+            return;
+          }
+          throw new Error(`no ${mode} key is bound to ${action}`);
+        };
+        const drain = () =>
+          emitted.splice(0).map(([channel, data]) => {
+            assert.equal(channel, MODE_CHANGED_EVENT);
+            return data;
+          });
+
+        // Prompt transitions: insert -> normal -> visual -> search -> visual -> normal -> replace -> normal.
+        wrapped.handleInput("hello");
+        pressIn("i", "cancel");
+        pressIn("n", "select");
+        pressIn("x", "searchForward");
+        pressIn("i", "cancel");
+        pressIn("x", "cancel");
+        pressIn("n", "replaceMode");
+        pressIn("i", "cancel");
+        assert.deepEqual(drain(), [
+          { mode: "normal", previousMode: "insert" },
+          { mode: "visual", previousMode: "normal" },
+          { mode: "search", previousMode: "visual" },
+          { mode: "visual", previousMode: "search" },
+          { mode: "normal", previousMode: "visual" },
+          { mode: "replace", previousMode: "normal" },
+          { mode: "normal", previousMode: "replace" },
+        ]);
+
+        // Recording a change emits insert -> normal, and repeat replay emits nothing.
+        pressIn("n", "insertBefore");
+        wrapped.handleInput("!");
+        pressIn("i", "cancel");
+        assert.deepEqual(drain(), [
+          { mode: "insert", previousMode: "normal" },
+          { mode: "normal", previousMode: "insert" },
+        ]);
+        pressIn("n", "repeatChange");
+        assert.deepEqual(drain(), []);
+
+        // Zone switch between prompt normal and reader normal emits nothing,
+        // while closing from reader visual into insert emits one transition.
+        const scrollView = { child: chat, scrollTo: () => {} };
+        const tui = {
+          terminal: { rows: 6, columns: 30 },
+          requestRender: () => {},
+          getPrimaryScrollView: () => scrollView,
+          getShowHardwareCursor: () => false,
+          currentLayout: {
+            root: {
+              children: [
+                { rect: { x: 0, y: 1, width: 30, height: 4 }, scrollView },
+              ],
+            },
+          },
+        };
+        const openReader = () => {
+          let component;
+          const opening = commands.get("vimify").handler("", {
+            mode: "tui",
+            cwd: agentDir,
+            ui: {
+              custom: (build) =>
+                new Promise((resolve) => {
+                  component = build(
+                    tui,
+                    theme,
+                    new KeybindingsManager(TUI_KEYBINDINGS),
+                    resolve,
+                  );
+                }),
+              notify: () => {},
+            },
+          });
+          return { component, opening };
+        };
+
+        const first = openReader();
+        assert.deepEqual(drain(), []);
+        first.component.perform("select");
+        first.component.perform("closeInsert");
+        await first.opening;
+        assert.deepEqual(drain(), [
+          { mode: "visual", previousMode: "normal" },
+          { mode: "insert", previousMode: "visual" },
+        ]);
+
+        // Opening the reader while the prompt is in insert emits insert -> normal,
+        // and closing back to that insert prompt emits normal -> insert.
+        const second = openReader();
+        assert.deepEqual(drain(), [{ mode: "normal", previousMode: "insert" }]);
+        second.component.perform("close");
+        await second.opening;
+        assert.deepEqual(drain(), [{ mode: "insert", previousMode: "normal" }]);
       } finally {
         if (previous === undefined) delete process.env.PI_CODING_AGENT_DIR;
         else process.env.PI_CODING_AGENT_DIR = previous;

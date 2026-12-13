@@ -151,6 +151,7 @@ import {
   installPromptEntry,
   pasteIntoPrompt,
   promptCursorMode,
+  promptMode,
   setPromptCursor,
 } from "./prompt-editor.ts";
 import {
@@ -164,10 +165,19 @@ import {
   themed,
   transcriptScroll,
 } from "./rows.ts";
-import type { Click, Leave, PromptEntry } from "./state.ts";
+import type { Click, Leave, Mode, PromptEntry } from "./state.ts";
 import type { Pos } from "./text.ts";
 import type { OverlayMount } from "./view.ts";
 import { ReaderView } from "./view.ts";
+
+/** `pi.events` channel emitted whenever the active vim mode changes. */
+export const MODE_CHANGED_EVENT = "vimify:ModeChanged";
+
+/** Payload emitted on {@link MODE_CHANGED_EVENT}. */
+export interface ModeChangedEvent {
+  readonly mode: Mode;
+  readonly previousMode: Mode;
+}
 
 /** Starting overlay box; the chat's own region replaces it once the TUI is known. */
 const OVERLAY: Record<string, unknown> = {
@@ -207,6 +217,8 @@ class Vimify {
   private record: ReaderRecord = { marks: [], jumps: [], jumpIndex: -1 };
   /** The prompt bar's text, which a quit would throw away; unset without one. */
   private promptText: (() => string) | undefined;
+  /** Last mode reported on `pi.events`, used to suppress no-op emissions. */
+  private lastMode: Mode = "insert";
 
   constructor(pi: ExtensionAPI, settings: Settings) {
     this.pi = pi;
@@ -217,6 +229,22 @@ class Vimify {
   private get config(): Config {
     this.compiled ??= compileConfig(this.settings);
     return this.compiled;
+  }
+
+  /** Emit `vimify:ModeChanged` when the active mode actually changes. */
+  private emitMode(mode: Mode): void {
+    const previousMode = this.lastMode;
+    if (mode === previousMode) return;
+    this.lastMode = mode;
+    this.pi.events.emit(MODE_CHANGED_EVENT, {
+      mode,
+      previousMode,
+    } satisfies ModeChangedEvent);
+  }
+
+  /** Sync the reported mode with the prompt after leaving the transcript reader. */
+  private syncPromptMode(): void {
+    this.emitMode(promptMode() ?? "insert");
   }
 
   /** Keep the session the prompt entry needs, and take over the prompt's Esc key. */
@@ -264,6 +292,7 @@ class Vimify {
           style: themed(theme),
           borderTop,
           borderBottom,
+          onModeChange: (mode) => this.emitMode(mode),
           open: (target, tui) =>
             openTarget(target, {
               cwd: ctx.cwd,
@@ -435,6 +464,7 @@ class Vimify {
       this.leaveReader = undefined;
       setPromptCursor(false);
       for (const stop of stops.splice(0)) stop();
+      this.syncPromptMode();
     }
     const leave = this.pendingLeave;
     this.pendingLeave = null;
@@ -545,19 +575,26 @@ class Vimify {
       requestRender: () => tui.requestRender(),
       keep: (record) => this.keep(record),
       leave: (request) => this.leave(ctx, request),
+      onModeChange: (mode) => this.emitMode(mode),
       close: (entry, cursor) => {
         this.returnToPrompt(tui, done, cursor);
         PROMPT_ENTRY[entry]();
+        this.syncPromptMode();
       },
       paste: (register, after, count, cursor) => {
         this.returnToPrompt(tui, done, cursor);
         pasteIntoPrompt(register, after, count);
+        this.syncPromptMode();
       },
     });
     // A click on the prompt bar leaves the reader in whatever mode the bar was
     // in: only the keyboard moves back, not the mode.
-    this.leaveReader = () => this.returnToPrompt(tui, done, reader.cursor());
+    this.leaveReader = () => {
+      this.returnToPrompt(tui, done, reader.cursor());
+      this.syncPromptMode();
+    };
     this.reader = reader;
+    this.emitMode("normal");
     stops.push(() => {
       this.reader = undefined;
     });
