@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/Bekaboo/pi-vimify/compare/pi-vimify-v0.8.1...pi-vimify-v0.9.0) (2026-12-13)
+
+
+### Features
+
+* **events:** emit `vimify:ModeChanged` on `pi.events` ([52ca182](https://github.com/Bekaboo/pi-vimify/commit/52ca1826fcc9bc3f5a4a0be1c351678f2cac893e))
+
 ## [0.8.1](https://github.com/Bekaboo/pi-vimify/compare/pi-vimify-v0.8.0...pi-vimify-v0.8.1) (2026-12-12)
 
 
