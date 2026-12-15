@@ -226,6 +226,8 @@ export const DEFAULT_KEYS: {
       "O": "swapSides",
       "i": "closeInsert",
       "a": "closeInsertAfter",
+      "I": "closeInsertStart",
+      "A": "closeInsertEnd",
     },
     x: {
       "enter": "down",
@@ -375,6 +377,8 @@ export const DEFAULT_KEYS: {
       "O": "swapSides",
       "i": "closeInsert",
       "a": "closeInsertAfter",
+      "I": "closeInsertStart",
+      "A": "closeInsertEnd",
     },
   },
   prompt: {

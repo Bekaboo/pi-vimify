@@ -295,6 +295,27 @@ export function enterInsertAfter(): void {
 }
 
 /**
+ * Put the prompt editor into INSERT at the line's first non-blank, as its own
+ * `I` would.
+ *
+ * A plain editor is always typing already; a modal one is asked for INSERT only
+ * when it is not there.
+ */
+export function enterInsertStart(): void {
+  promptEditor?.enterInsertStart();
+}
+
+/**
+ * Put the prompt editor into INSERT at the line's end, as its own `A` would.
+ *
+ * A plain editor is always typing already; a modal one is asked for INSERT only
+ * when it is not there.
+ */
+export function enterInsertEnd(): void {
+  promptEditor?.enterInsertEnd();
+}
+
+/**
  * The query's box, drawn as a non-capturing overlay on the rows above the
  * prompt bar: the rows are covered, not moved, and the keyboard stays on the
  * editor the query is typed into.
@@ -460,9 +481,30 @@ class PromptSession {
 
   /** Put the prompt in INSERT past its caret, as `a` does. */
   enterInsertAfter(): void {
+    this.enterInsertAt(afterCursor, "a");
+  }
+
+  /** Put the prompt in INSERT at the line's first non-blank, as `I` does. */
+  enterInsertStart(): void {
+    this.enterInsertAt((state) => firstNonBlank(state, state.cursor.row), "I");
+  }
+
+  /** Put the prompt in INSERT at the line's end, as `A` does. */
+  enterInsertEnd(): void {
+    this.enterInsertAt(
+      (state) => ({
+        row: state.cursor.row,
+        col: lineLength(state, state.cursor.row),
+      }),
+      "A",
+    );
+  }
+
+  /** Put the prompt in INSERT at `at`, as `key` does, unless it is already there. */
+  private enterInsertAt(at: (state: State) => Pos, key: "a" | "I" | "A"): void {
     if (this.state.mode === "insert") return;
-    this.writeCursor(afterCursor(this.readState("insert")));
-    this.startInsert("a");
+    this.writeCursor(at(this.readState("insert")));
+    this.startInsert(key);
   }
 
   /** Update the prompt's state and report mode changes outside `.` replay. */
@@ -475,7 +517,7 @@ class PromptSession {
   }
 
   /** Start INSERT from the editor's caret, recording `key` for `.`. */
-  private startInsert(key: "i" | "a"): void {
+  private startInsert(key: "i" | "a" | "I" | "A"): void {
     this.setState(this.readState("insert"));
     this.insertKeys = [];
     this.autoIndentedRow = null;

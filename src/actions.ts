@@ -335,6 +335,12 @@ export function runAction(
     case "closeInsertAfter":
       effects.close("append", state.cursor);
       return state;
+    case "closeInsertStart":
+      effects.close("lineStart", state.cursor);
+      return state;
+    case "closeInsertEnd":
+      effects.close("lineEnd", state.cursor);
+      return state;
     case "quit":
     case "quitForce":
       if (effects.leave({ type: "quit", force: action === "quitForce" })) {

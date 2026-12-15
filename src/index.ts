@@ -17,7 +17,8 @@
  *   - `esc` in the prompt's NORMAL mode enters the transcript
  *     (`vimify.keys.prompt.n.toTranscript`); INSERT and the visual modes start
  *     with no entry key, so bind one there to enter from them
- *   - `i` returns to the prompt and keeps typing (INSERT)
+ *   - `i`/`a`/`I`/`A` return to the prompt in INSERT: before the caret, past
+ *     it, at the line's first non-blank, or at its end
  *   - `esc` or `ctrl+c` leaves INSERT for NORMAL, `esc` leaves a selection or
  *     closes the reader; `ctrl+c` leaves a selection and interrupts the running
  *     response in NORMAL; `close` has no default key, so bind `q` to it to
@@ -148,6 +149,8 @@ import {
   borderPaint,
   enterInsert,
   enterInsertAfter,
+  enterInsertEnd,
+  enterInsertStart,
   installPromptEntry,
   pasteIntoPrompt,
   promptCursorMode,
@@ -187,11 +190,13 @@ const OVERLAY: Record<string, unknown> = {
   anchor: "top-left",
 };
 
-/** How a closing reader leaves the prompt: NORMAL, or INSERT as `i` or `a` would. */
+/** How a closing reader leaves the prompt: NORMAL, or INSERT as `i`, `a`, `I` or `A` would. */
 const PROMPT_ENTRY: Record<PromptEntry, () => void> = {
   normal: () => {},
   insert: enterInsert,
   append: enterInsertAfter,
+  lineStart: enterInsertStart,
+  lineEnd: enterInsertEnd,
 };
 
 /** The reader across sessions: Pi's API, the settings, and the session to reopen on. */

@@ -53,6 +53,8 @@ import {
   borderPaint,
   enterInsert,
   enterInsertAfter,
+  enterInsertEnd,
+  enterInsertStart,
   installPromptEntry,
   pasteIntoPrompt,
   setPromptCursor,
@@ -1928,7 +1930,7 @@ describe("vimify", () => {
       );
     });
 
-    test("close leaves the reader, closeInsert leaves it into INSERT, closeInsertAfter past the caret; cancel clears a selection first", () => {
+    test("close leaves the reader; closeInsert leaves it into INSERT before, past, at the start of, or at the end of the line; cancel clears a selection first", () => {
       assert.deepEqual(act(open(), "close").effect, closed);
       assert.deepEqual(act(open(), "closeInsert").effect, {
         type: "close",
@@ -1937,6 +1939,14 @@ describe("vimify", () => {
       assert.deepEqual(act(open(), "closeInsertAfter").effect, {
         type: "close",
         entry: "append",
+      });
+      assert.deepEqual(act(open(), "closeInsertStart").effect, {
+        type: "close",
+        entry: "lineStart",
+      });
+      assert.deepEqual(act(open(), "closeInsertEnd").effect, {
+        type: "close",
+        entry: "lineEnd",
       });
       assert.deepEqual(act(open(), "cancel").effect, closed);
       const selected = runAll(open(), "select");
@@ -5737,7 +5747,15 @@ describe("vimify", () => {
       view.perform("close");
       view.perform("closeInsert");
       view.perform("closeInsertAfter");
-      assert.deepEqual(closed, ["normal", "insert", "append"]);
+      view.perform("closeInsertStart");
+      view.perform("closeInsertEnd");
+      assert.deepEqual(closed, [
+        "normal",
+        "insert",
+        "append",
+        "lineStart",
+        "lineEnd",
+      ]);
     });
 
     test("putAfter and putBefore hand the system clipboard to the prompt", async () => {
@@ -8848,6 +8866,25 @@ describe("vimify", () => {
       at.type("alpha");
       at.leave();
       enterInsertAfter();
+      at.type("!");
+      assert.equal(at.text(), "alpha!");
+    });
+
+    test("enterInsertStart puts a NORMAL prompt into INSERT at the first non-blank", () => {
+      const at = open();
+      at.type("  alpha");
+      at.leave();
+      enterInsertStart();
+      at.type("!");
+      assert.equal(at.text(), "  !alpha");
+    });
+
+    test("enterInsertEnd puts a NORMAL prompt into INSERT at the line end", () => {
+      const at = open();
+      at.type("alpha");
+      at.leave();
+      at.press("fileStart");
+      enterInsertEnd();
       at.type("!");
       assert.equal(at.text(), "alpha!");
     });

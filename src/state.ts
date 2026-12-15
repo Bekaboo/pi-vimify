@@ -91,9 +91,15 @@ export type Leave =
 
 /**
  * How the prompt takes the keyboard back when the reader closes: NORMAL, or
- * INSERT before the caret as `i` leaves it, or past it as `a` does.
+ * INSERT before the caret as `i` leaves it, past it as `a` does, at the line's
+ * first non-blank as `I` does, or at its end as `A` does.
  */
-export type PromptEntry = "normal" | "insert" | "append";
+export type PromptEntry =
+  | "normal"
+  | "insert"
+  | "append"
+  | "lineStart"
+  | "lineEnd";
 
 /**
  * What an action asks the host to do: the reader's only door to Pi and the OS.
