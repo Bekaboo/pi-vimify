@@ -106,8 +106,15 @@ const dataFor = (
   token: string,
 ): string => (tokens.length === 1 ? data : token);
 
-/** The actions INSERT runs itself: they leave the mode, which the keymap cannot. */
-const INSERT_ACTIONS: ReadonlySet<string> = new Set(["cancel", "toTranscript"]);
+/**
+ * The actions INSERT runs itself: `cancel` and `toTranscript` leave the mode,
+ * which the keymap cannot, and `deleteBackward` deletes before the caret.
+ */
+const INSERT_ACTIONS: ReadonlySet<string> = new Set([
+  "cancel",
+  "toTranscript",
+  "deleteBackward",
+]);
 
 /** The system clipboard, or the register when there is none to read. */
 type ClipboardReader = () => Promise<string | null | undefined>;
@@ -165,6 +172,8 @@ interface PromptCursor {
 
 interface EditorLike {
   handleInput(data: string): void;
+  /** Pi's own Backspace: delete the grapheme before the caret, or join the row above. */
+  handleBackspace(): void;
   /** Pi's own submit: it hands the bar's text over and clears the bar. */
   submitValue(): void;
   /** Pi's app-level keys, where its follow-up key is registered. */
@@ -558,12 +567,14 @@ class PromptSession {
 
   /**
    * Run the action INSERT's keymap gave a key, when INSERT runs it: `cancel`
-   * leaves for NORMAL, `toTranscript` opens the reader.
+   * leaves for NORMAL, `toTranscript` opens the reader, and `deleteBackward`
+   * deletes before the caret.
    *
+   * @param data - The raw terminal data of the key, kept for `.` replay.
    * @returns Whether INSERT took the key. Every other action runs through the
    *   dispatcher, as it does in NORMAL.
    */
-  private insertAction(name: string): boolean {
+  private insertAction(name: string, data: string): boolean {
     switch (name) {
       case "cancel":
         if (this.editor.isShowingAutocomplete?.()) {
@@ -576,9 +587,52 @@ class PromptSession {
         if (!this.canEnter()) return false;
         this.openReader();
         return true;
+      case "deleteBackward":
+        if (this.state.mode === "replace") {
+          this.replaceBackspace(data);
+          return true;
+        }
+        this.deleteInsertBackward(data);
+        return true;
       default:
         return false;
     }
+  }
+
+  /**
+   * Delete one shiftwidth step of leading indentation before the caret, or let
+   * Pi delete the grapheme before it as its own Backspace does.
+   */
+  private deleteInsertBackward(data: string): void {
+    this.state = { ...this.state, wantCol: null };
+    this.autoIndentedRow = null;
+    this.recordInsert(data);
+    if (this.deleteIndent()) return;
+    this.editor.handleBackspace();
+  }
+
+  /**
+   * Delete the leading whitespace before the caret back to the previous
+   * multiple of `shiftwidth`.
+   *
+   * @returns Whether the row before the caret was all leading whitespace.
+   */
+  private deleteIndent(): boolean {
+    if (this.editor.isShowingAutocomplete?.()) return false;
+    const store = this.editor.state;
+    if (store === undefined) return false;
+    const row = store.cursorLine;
+    const col = store.cursorCol;
+    const line = store.lines[row] ?? "";
+    if (col === 0 || leadingIndent(line).length < col) return false;
+    const width = this.options.shiftwidth;
+    const at = Math.floor((col - 1) / width) * width;
+    const lines = [...store.lines];
+    lines[row] = line.slice(0, at) + line.slice(col);
+    this.pushUndo();
+    this.replaceLines(lines);
+    this.writeCursor({ row, col: at });
+    return true;
   }
 
   /** Whether INSERT runs a command whose next key is its argument. */
@@ -847,7 +901,7 @@ class PromptSession {
       if (!resolution.continued) this.typeInsertKeys();
       this.insertKeys = [];
       if (INSERT_ACTIONS.has(action.name)) {
-        if (this.insertAction(action.name)) return;
+        if (this.insertAction(action.name, data)) return;
         // The action could not run here, so the keys that named it are text.
         for (const key of keys) this.typeInsert(key.data, [key.token]);
         this.typeInsert(data, [token]);
@@ -955,8 +1009,8 @@ class PromptSession {
   /** `R`: overwrite the grapheme under the cursor and move past it. */
   private replaceKey(data: string, tokens: readonly string[]): void {
     const token = tokens[0];
-    if (token === "backspace") {
-      this.replaceBackspace();
+    if (token === "backspace" || token === "ctrl+h") {
+      this.replaceBackspace(data);
       return;
     }
     const char = token === undefined ? null : typedChar(token);
@@ -989,8 +1043,8 @@ class PromptSession {
   }
 
   /** REPLACE's Backspace puts the original character back. */
-  private replaceBackspace(): void {
-    this.recordInsert("\x7f");
+  private replaceBackspace(data: string): void {
+    this.recordInsert(data);
     const state = this.editor.state;
     if (state === undefined || state.cursorCol === 0) return;
     const lines = [...state.lines];
@@ -2097,7 +2151,8 @@ function runEdit(
         end,
       );
     }
-    case "deleteCharBackward": {
+    case "deleteCharBackward":
+    case "deleteBackward": {
       const end = previousPos(state, state.cursor);
       // The character before a column-0 cursor sits on the row above, which `X`
       // never reaches: it deletes nothing rather than joining the rows.

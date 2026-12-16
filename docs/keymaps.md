@@ -82,39 +82,40 @@ before it can interrupt. INSERT binds `cancel` to `escape`, `ctrl+[` and
 
 ## Prompt Editing
 
-| Action                | Keys      | Description                                                                    |
-| --------------------- | --------- | ------------------------------------------------------------------------------ |
-| `insertBefore`        | `i`       | Enter INSERT before the cursor                                                 |
-| `insertAfter`         | `a`       | Enter INSERT after the cursor                                                  |
-| `insertLineStart`     | `I`       | Enter INSERT at the first non-blank; in visual-block, at every row's left edge |
-| `insertLineBeginning` | `gI`      | Enter INSERT at column 0                                                       |
-| `insertLast`          | `gi`      | Enter INSERT where the last INSERT ended                                       |
-| `insertLineEnd`       | `A`       | Enter INSERT at the line end; in visual-block, past every row's right edge     |
-| `openBelow`           | `o`       | Open a line below; in a selection, swap the selection ends                     |
-| `openAbove`           | `O`       | Open a line above; in visual-block, swap the selection sides                   |
-| `replaceMode`         | `R`       | Enter REPLACE                                                                  |
-| `delete`              | `d`, `dd` | Operator: delete a motion or text object; `dd` deletes the line                |
-| `change`              | `c`, `cc` | Operator: change a motion or text object; `cc` changes the line                |
-| `deleteChar`          | `x`       | Delete the character under the cursor                                          |
-| `deleteCharBackward`  | `X`       | Delete the character before the cursor                                         |
-| `substitute`          | `s`       | Delete the character and enter INSERT; in a selection, change it               |
-| `substituteLine`      | `S`       | Change the whole line                                                          |
-| `changeToEnd`         | `C`       | Change to the line end                                                         |
-| `deleteToEnd`         | `D`       | Delete to the line end                                                         |
-| `replaceChar`         | `r`       | Replace one character                                                          |
-| `toggleCase`          | `~`       | Toggle the case of the character or selection                                  |
-| `join`                | `J`       | Join the line below, or the selection's lines                                  |
-| `indentLine`          | `>`, `>>` | Indent by `vimify.opts.shiftwidth`, as an operator or for the line             |
-| `outdentLine`         | `<`, `<<` | Outdent by `vimify.opts.shiftwidth`, as an operator or for the line            |
-| `lowerCase`           | `gu`      | Lowercase a motion or text object                                              |
-| `upperCase`           | `gU`      | Uppercase a motion or text object                                              |
-| `reflow`              | `gq`      | Reflow a motion, text object, or selection to `vimify.opts.textwidth`          |
-| `reflowKeep`          | `gw`      | Same as `reflow`, vim's `gw`                                                   |
-| `undo`                | `u`       | Undo                                                                           |
-| `redo`                | `ctrl+r`  | Redo                                                                           |
-| `repeatChange`        | `.`       | Repeat the last change                                                         |
-| `changeOlder`         | `g;`      | Walk the change list older                                                     |
-| `changeNewer`         | `g,`      | Walk the change list newer                                                     |
+| Action                | Keys                           | Description                                                                    |
+| --------------------- | ------------------------------ | ------------------------------------------------------------------------------ |
+| `insertBefore`        | `i`                            | Enter INSERT before the cursor                                                 |
+| `insertAfter`         | `a`                            | Enter INSERT after the cursor                                                  |
+| `insertLineStart`     | `I`                            | Enter INSERT at the first non-blank; in visual-block, at every row's left edge |
+| `insertLineBeginning` | `gI`                           | Enter INSERT at column 0                                                       |
+| `insertLast`          | `gi`                           | Enter INSERT where the last INSERT ended                                       |
+| `insertLineEnd`       | `A`                            | Enter INSERT at the line end; in visual-block, past every row's right edge     |
+| `openBelow`           | `o`                            | Open a line below; in a selection, swap the selection ends                     |
+| `openAbove`           | `O`                            | Open a line above; in visual-block, swap the selection sides                   |
+| `replaceMode`         | `R`                            | Enter REPLACE                                                                  |
+| `delete`              | `d`, `dd`                      | Operator: delete a motion or text object; `dd` deletes the line                |
+| `change`              | `c`, `cc`                      | Operator: change a motion or text object; `cc` changes the line                |
+| `deleteChar`          | `x`                            | Delete the character under the cursor                                          |
+| `deleteCharBackward`  | `X`                            | Delete the character before the cursor                                         |
+| `deleteBackward`      | `backspace`, `ctrl+h` (insert) | Delete the character before the caret, or an indent step in leading whitespace |
+| `substitute`          | `s`                            | Delete the character and enter INSERT; in a selection, change it               |
+| `substituteLine`      | `S`                            | Change the whole line                                                          |
+| `changeToEnd`         | `C`                            | Change to the line end                                                         |
+| `deleteToEnd`         | `D`                            | Delete to the line end                                                         |
+| `replaceChar`         | `r`                            | Replace one character                                                          |
+| `toggleCase`          | `~`                            | Toggle the case of the character or selection                                  |
+| `join`                | `J`                            | Join the line below, or the selection's lines                                  |
+| `indentLine`          | `>`, `>>`                      | Indent by `vimify.opts.shiftwidth`, as an operator or for the line             |
+| `outdentLine`         | `<`, `<<`                      | Outdent by `vimify.opts.shiftwidth`, as an operator or for the line            |
+| `lowerCase`           | `gu`                           | Lowercase a motion or text object                                              |
+| `upperCase`           | `gU`                           | Uppercase a motion or text object                                              |
+| `reflow`              | `gq`                           | Reflow a motion, text object, or selection to `vimify.opts.textwidth`          |
+| `reflowKeep`          | `gw`                           | Same as `reflow`, vim's `gw`                                                   |
+| `undo`                | `u`                            | Undo                                                                           |
+| `redo`                | `ctrl+r`                       | Redo                                                                           |
+| `repeatChange`        | `.`                            | Repeat the last change                                                         |
+| `changeOlder`         | `g;`                           | Walk the change list older                                                     |
+| `changeNewer`         | `g,`                           | Walk the change list newer                                                     |
 
 ## Handing the Prompt to Pi
 

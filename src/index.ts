@@ -47,6 +47,8 @@
  *     sent together with the replies it got
  * - Edit (the prompt's NORMAL mode, and INSERT for the keys its table binds):
  *   - `i`/`a`/`I`/`A` insert, `o`/`O` open a line, `R` overtypes
+ *   - `backspace`/`ctrl+h` in INSERT delete a character, or a leading indent
+ *     step of `vimify.opts.shiftwidth`
  *   - `d`/`c` with motions and text objects, `dd`/`cc` whole lines
  *   - `v` after `d`/`c`/`y` forces a character-wise, inclusive motion
  *   - `x`/`X`, `s`/`S`, `r<char>`, `~`, `D`/`C`, `J`

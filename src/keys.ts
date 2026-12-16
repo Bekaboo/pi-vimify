@@ -163,6 +163,7 @@ export const PROMPT_ACTIONS = [
   "change",
   "deleteChar",
   "deleteCharBackward",
+  "deleteBackward",
   "substitute",
   "substituteLine",
   "changeToEnd",

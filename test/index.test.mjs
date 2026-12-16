@@ -8232,6 +8232,64 @@ describe("vimify", () => {
       assert.equal(off.text(), "- item\nplain\nplain2");
     });
 
+    test("deleteBackward in INSERT steps leading indent by shiftwidth", () => {
+      const keys = compilePrompt();
+      const at = open({
+        shiftwidth: 4,
+        keys: { ...keys, i: insertOn({ deleteBackward: "<home>" }) },
+      });
+      at.type("      ");
+      at.pressIn([at.keys.i], "deleteBackward");
+      assert.equal(
+        at.text(),
+        "    ",
+        "a partial indent snaps to the step below",
+      );
+      assert.deepEqual(at.cursor(), { line: 0, col: 4 });
+      at.pressIn([at.keys.i], "deleteBackward");
+      assert.equal(at.text(), "", "a full step takes the whole indent");
+      assert.deepEqual(at.cursor(), { line: 0, col: 0 });
+
+      at.type("    words");
+      at.leave();
+      at.press("lineStart");
+      at.press("right", 4);
+      at.press("insertBefore");
+      at.pressIn([at.keys.i], "deleteBackward");
+      assert.equal(at.text(), "words", "the indent before text steps too");
+      assert.deepEqual(at.cursor(), { line: 0, col: 0 });
+    });
+
+    test("deleteBackward leaves non-indent text and row joins to Pi", () => {
+      const keys = compilePrompt();
+      const at = open({
+        shiftwidth: 4,
+        keys: { ...keys, i: insertOn({ deleteBackward: "<home>" }) },
+      });
+      at.type("alpha beta");
+      at.pressIn([at.keys.i], "deleteBackward");
+      assert.equal(at.text(), "alpha bet", "outside indentation one char goes");
+      at.piPress("tui.input.newLine");
+      at.type("words");
+      at.leave();
+      at.press("lineStart");
+      at.press("insertBefore");
+      at.pressIn([at.keys.i], "deleteBackward");
+      assert.equal(at.text(), "alpha betwords", "at column 0 it joins rows");
+      assert.deepEqual(at.cursor(), { line: 0, col: 9 });
+    });
+
+    test("an unbound deleteBackward in INSERT leaves the key to Pi", () => {
+      const keys = compilePrompt();
+      const at = open({
+        shiftwidth: 4,
+        keys: { ...keys, i: insertOn({ deleteBackward: [] }) },
+      });
+      at.type("    ");
+      at.piPress("tui.editor.deleteCharBackward");
+      assert.equal(at.text(), "   ", "Pi's backspace still deletes one space");
+    });
+
     test("the repeat action replays the last change and its typed text", () => {
       const at = open();
       at.type("one two three");

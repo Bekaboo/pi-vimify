@@ -386,6 +386,8 @@ export const DEFAULT_KEYS: {
       "escape": "cancel",
       "ctrl+[": "cancel",
       "ctrl+c": "cancel",
+      "backspace": "deleteBackward",
+      "ctrl+h": "deleteBackward",
     },
     n: {
       "down": "down",
