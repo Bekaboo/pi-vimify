@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.0](https://github.com/Bekaboo/pi-vimify/compare/pi-vimify-v0.9.0...pi-vimify-v0.10.0) (2026-12-16)
+
+
+### Features
+
+* **keys:** add `closeInsertEnd` (`A`) and `closeInsertStart` (`I`) in transcript ([12ffc6c](https://github.com/Bekaboo/pi-vimify/commit/12ffc6c8a3ccd9abb79ef1813c7ecd5295bddc73))
+* **prompt:** delete leading indent by shiftwidth with `deleteBackward` ([16355ef](https://github.com/Bekaboo/pi-vimify/commit/16355ef0a58c5cbc93593ae20c593d52d636bdaa))
+
 ## [0.9.0](https://github.com/Bekaboo/pi-vimify/compare/pi-vimify-v0.8.1...pi-vimify-v0.9.0) (2026-12-13)
 
 
