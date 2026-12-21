@@ -269,46 +269,36 @@ class Vimify {
       );
     }
     const theme = ctx.ui.theme;
-    // Resolve the colours now, so a token the theme does not know is reported
-    // as a session error rather than thrown from the deferred install.
     const borderTop = borderPaint(theme, "top", this.config.insertBorder.top);
     const borderBottom = borderPaint(
       theme,
       "bottom",
       this.config.insertBorder.bottom,
     );
-    // Other extensions decorate the editor in their own handler; take the
-    // installed one, after them, and leave the slot as they left it.
-    setTimeout(() => {
-      this.promptText = installPromptEntry(
-        ctx.ui,
-        (at) => this.requestOpen(at),
-        {
-          keys: this.config.keys.prompt,
-          shiftwidth: this.config.shiftwidth,
-          textwidth: this.config.textwidth,
-          autowrap: this.config.autowrap,
-          smartindent: this.config.smartindent,
-          smartcase: this.config.smartcase,
-          readClipboard,
-          copy: writeClipboard,
-          notify: (text, level) => ctx.ui.notify(text, level),
-          interrupt: () => ctx.abort(),
-          leave: (request) => this.leaveFromPrompt(ctx, request),
-          toPrompt: () => this.leaveReader?.(),
-          style: themed(theme),
-          borderTop,
-          borderBottom,
-          onModeChange: (mode) => this.emitMode(mode),
-          open: (target, tui) =>
-            openTarget(target, {
-              cwd: ctx.cwd,
-              home: homedir(),
-              tui: tui as TUI,
-            }),
-        },
-      );
-    }, 0);
+    this.promptText = installPromptEntry(ctx.ui, (at) => this.requestOpen(at), {
+      keys: this.config.keys.prompt,
+      shiftwidth: this.config.shiftwidth,
+      textwidth: this.config.textwidth,
+      autowrap: this.config.autowrap,
+      smartindent: this.config.smartindent,
+      smartcase: this.config.smartcase,
+      readClipboard,
+      copy: writeClipboard,
+      notify: (text, level) => ctx.ui.notify(text, level),
+      interrupt: () => ctx.abort(),
+      leave: (request) => this.leaveFromPrompt(ctx, request),
+      toPrompt: () => this.leaveReader?.(),
+      style: themed(theme),
+      borderTop,
+      borderBottom,
+      onModeChange: (mode) => this.emitMode(mode),
+      open: (target, tui) =>
+        openTarget(target, {
+          cwd: ctx.cwd,
+          home: homedir(),
+          tui: tui as TUI,
+        }),
+    });
   }
 
   /** Follow a branch switch: the reader keeps the marks and jumps of where it lands. */

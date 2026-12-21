@@ -10,7 +10,11 @@
  * reader opens on the cell the click hit.
  */
 
-import type { Theme, ThemeToken } from "@earendil-works/pi-coding-agent";
+import {
+  CustomEditor,
+  type Theme,
+  type ThemeToken,
+} from "@earendil-works/pi-coding-agent";
 import {
   type TuiMouseEvent,
   type TuiMouseEventResult,
@@ -2959,7 +2963,7 @@ export function pasteIntoPrompt(
  * @param enter - Opens the reader, on the cell a click on the chat hit when one did.
  * @param options - The prompt's keymaps and the host it reaches.
  * @returns The bar's text, as the session will hold it; undefined when Pi's
- *   editor slot is not one this extension can wrap.
+ *   editor slot is unavailable or already decorated.
  */
 export function installPromptEntry(
   ui: EditorUi,
@@ -2976,10 +2980,18 @@ export function installPromptEntry(
   const previous = getEditorComponent.call(ui) as
     | ((...args: unknown[]) => EditorLike | undefined)
     | undefined;
-  if (typeof previous !== "function" || OURS in previous) return undefined;
-  const factory = (...args: unknown[]): EditorLike | undefined => {
-    const editor = previous(...args);
-    if (editor === undefined || typeof editor.handleInput !== "function") {
+  if (previous && OURS in previous) return undefined;
+  const factory = (
+    tui: ConstructorParameters<typeof CustomEditor>[0],
+    theme: ConstructorParameters<typeof CustomEditor>[1],
+    keybindings: ConstructorParameters<typeof CustomEditor>[2],
+  ): EditorLike => {
+    // Modal editing uses Pi's runtime editor internals, including private methods.
+    const editor = (previous?.(tui, theme, keybindings) ??
+      new CustomEditor(tui, theme, keybindings, {
+        embedWorkingStatus: true,
+      })) as unknown as EditorLike;
+    if (typeof editor.handleInput !== "function") {
       return editor;
     }
     if (

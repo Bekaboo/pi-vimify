@@ -85,6 +85,10 @@ To try it without adding it to your settings:
 pi -e npm:pi-vimify
 ```
 
+**Notice:** If you have other extensions that customize the prompt editor, it's
+recommended to load `pi-vimify` after them by placing `pi-vimify` after those
+packages in `~/.pi/agent/settings.json`.
+
 ## Requirements
 
 - Pi >= 1.5.0
