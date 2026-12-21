@@ -147,20 +147,20 @@ respect `vimify.opts.scrolloff` setting.
 
 ### Prompt Editing
 
-| Keys                           | Action                                                             |
-| ------------------------------ | ------------------------------------------------------------------ |
-| `i`/`a`/`I`/`A`, `gI`/`gi`     | Enter insert (before/after, line start/end, col 0, last insert)    |
-| `o`/`O`, `R`                   | Open line below/above, enter replace mode                          |
+| Keys                           | Action                                                                            |
+| ------------------------------ | --------------------------------------------------------------------------------- |
+| `i`/`a`/`I`/`A`, `gI`/`gi`     | Enter insert (before/after, line start/end, col 0, last insert)                   |
+| `o`/`O`, `R`                   | Open line below/above, enter replace mode                                         |
 | `backspace`/`ctrl+h` (insert)  | Delete a character backward, or a leading indent step by `vimify.opts.shiftwidth` |
-| `d`/`c`, `dd`/`cc`, `D`/`C`    | Delete/change with motion or text object, whole line, to end       |
-| `x`/`X`, `s`/`S`, `r<c>`       | Delete char, substitute char/line, replace char                    |
-| `I`/`A`, `c`/`s` (in `ctrl+v`) | visual-block insert/append or change across all rows               |
-| `>`/`<`, `>>`/`<<`             | Indent/outdent by `vimify.opts.shiftwidth` (takes motions/objects) |
-| `gu`/`gU`, `~`, `J`            | Lowercase/uppercase operator, toggle case, join lines              |
-| `gq`/`gw`                      | Reflow text to `vimify.opts.textwidth`                             |
-| `u`/`ctrl+r`, `.`              | Undo, redo, repeat last change                                     |
-| `g;`/`g,`                      | Walk change list older/newer                                       |
-| `enter` (prompt normal)        | Submit the prompt to Pi                                            |
+| `d`/`c`, `dd`/`cc`, `D`/`C`    | Delete/change with motion or text object, whole line, to end                      |
+| `x`/`X`, `s`/`S`, `r<c>`       | Delete char, substitute char/line, replace char                                   |
+| `I`/`A`, `c`/`s` (in `ctrl+v`) | visual-block insert/append or change across all rows                              |
+| `>`/`<`, `>>`/`<<`             | Indent/outdent by `vimify.opts.shiftwidth` (takes motions/objects)                |
+| `gu`/`gU`, `~`, `J`            | Lowercase/uppercase operator, toggle case, join lines                             |
+| `gq`/`gw`                      | Reflow text to `vimify.opts.textwidth`                                            |
+| `u`/`ctrl+r`, `.`              | Undo, redo, repeat last change                                                    |
+| `g;`/`g,`                      | Walk change list older/newer                                                      |
+| `enter` (prompt normal)        | Submit the prompt to Pi                                                           |
 
 ### Visual Selection, Text Objects, and Clipboard
 
@@ -265,11 +265,11 @@ export default function (pi: ExtensionAPI) {
 
 `pi-vimify` Can be configured in Pi's default settings file
 `~/.pi/agent/settings.json` under the `vimify` key. There are two settings:
-`opts` for editor settings, and `keys` to bind keymaps to
-actions or textobjects.
+`opts` for editor settings, and `keys` to bind keymaps to actions or
+textobjects.
 
-The following is an example demonstrating the configure strucutre, note that
-it is **not** the default setting:
+The following is an example demonstrating the configure strucutre, note that it
+is **not** the default setting:
 
 ```json
 {
@@ -328,8 +328,8 @@ it is **not** the default setting:
 |              | `x`   | any Visual selection: character, line or block              |
 
 Each mode maps a key to the name it runs. A key is written the form of `j`,
-`G`, `ctrl+d`, `g<down>`, `<esc>`, and the name is either an action
-e.g. `close`, `halfPageDown`, `insertBefore` or a text object like `innerWord`,
+`G`, `ctrl+d`, `g<down>`, `<esc>`, and the name is either an action e.g.
+`close`, `halfPageDown`, `insertBefore` or a text object like `innerWord`,
 `outerBlock`. One action may sit on several keys, and every mode starts from
 its own defaults, so a table only names what changes.
 
@@ -361,16 +361,16 @@ For a full reference of every action and text object, see
 
 ### Configure Options
 
-| Option         | Default                                                   | Description                                                                                                                                                                                                                                                                                                        |
+| Option         | Default                                                   | Description                                                                                              |
 | -------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `scrolloff`    | `0`                                                       | Rows kept above and below the cursor when scrolling                                                                                                                                                                                                                                                                |
-| `shiftwidth`   | `2`                                                       | Columns (>= 1) shifted by `>` and `<`, and deleted by INSERT `backspace`/`ctrl+h` in leading indentation                                                                                                                                                                                                          |
-| `textwidth`    | `79`                                                      | Columns (>= 1) `gq` and `gw` wrap Markdown prose to                                                                                                                                                                                                                                                                |
-| `autowrap`     | `false`                                                   | Wrap INSERT text at `textwidth` as it types                                                                                                                                                                                                                                                                        |
-| `smartindent`  | `false`                                                   | Auto-indent new lines and line changes with Markdown-aware indentation                                                                                                                                                                                                                                             |
-| `smartcase`    | `true`                                                    | Make the search case-sensitive when the query has an uppercase character                                                                                                                                                                                                                                           |
-| `insertBorder` | `{ "top": "thinkingMedium", "bottom": "thinkingMedium" }` | Prompt bar border colors in insert mode: Pi theme token or CSS color (`#rrggbb`, `oklch(...)`, etc.)                                                                                                                                                                                                               |
-| `cursor`       | none                                                      | Terminal cursor shape per mode; see [`cursor`](#cursor)                                                                                                                                                                                                                                                            |
+| `scrolloff`    | `0`                                                       | Rows kept above and below the cursor when scrolling                                                      |
+| `shiftwidth`   | `2`                                                       | Columns (>= 1) shifted by `>` and `<`, and deleted by INSERT `backspace`/`ctrl+h` in leading indentation |
+| `textwidth`    | `79`                                                      | Columns (>= 1) `gq` and `gw` wrap Markdown prose to                                                      |
+| `autowrap`     | `false`                                                   | Wrap INSERT text at `textwidth` as it types                                                              |
+| `smartindent`  | `false`                                                   | Auto-indent new lines and line changes with Markdown-aware indentation                                   |
+| `smartcase`    | `true`                                                    | Make the search case-sensitive when the query has an uppercase character                                 |
+| `insertBorder` | `{ "top": "thinkingMedium", "bottom": "thinkingMedium" }` | Prompt bar border colors in insert mode: Pi theme token or CSS color (`#rrggbb`, `oklch(...)`, etc.)     |
+| `cursor`       | none                                                      | Terminal cursor shape per mode; see [`cursor`](#cursor)                                                  |
 
 `pi-vimify` also follows Pi's own `hideThinkingBlock` setting (for initial
 thinking fold state), `outputPad` setting (for transcript column alignment),
@@ -391,8 +391,8 @@ Valid shapes:
 - `horizontal`
 - `default` (the terminal's own cursor)
 
-A mode left out keeps the shape the terminal gives it, just as naming
-`default` does.
+A mode left out keeps the shape the terminal gives it, just as naming `default`
+does.
 
 Cursor shape changes are opt-in. Leaving `cursor` unset leaves Pi's cursor
 untouched. Suggested settings to match nvim's default:
