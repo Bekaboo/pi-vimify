@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.11.0](https://github.com/Bekaboo/pi-vimify/compare/pi-vimify-v0.10.0...pi-vimify-v0.11.0) (2026-12-24)
+
+
+### Features
+
+* **search:** support `gn` and `gN` match selection ([eeea761](https://github.com/Bekaboo/pi-vimify/commit/eeea7613dc1e13d4827a9e0a260f245629597a1b))
+
+
+### Bug Fixes
+
+* **prompt:** install editor decoration without deferring ([b5f1764](https://github.com/Bekaboo/pi-vimify/commit/b5f176447e3d4721bb721f2638191c5a878bf522))
+
 ## [0.10.0](https://github.com/Bekaboo/pi-vimify/compare/pi-vimify-v0.9.0...pi-vimify-v0.10.0) (2026-12-16)
 
 
