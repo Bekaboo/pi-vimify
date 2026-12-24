@@ -168,6 +168,7 @@ respect `vimify.opts.scrolloff` setting.
 | ------------------------------- | --------------------------------------------------------------------- |
 | `v`/`V`/`ctrl+v`, `gv`          | visual char, line, block mode; reselect last selection                |
 | `o`/`O` (in visual)             | Swap selection ends (in block mode, `O` swaps horizontal sides)       |
+| `gn`/`gN`                       | Select current or next/previous search match; extend visual selection |
 | `y`/`yy`/`Y`                    | Yank selection/motion, whole line, or to end of line                  |
 | `p`/`P`                         | Paste system clipboard (or last yank) into prompt after/before cursor |
 | `v` after `d`/`c`/`y`           | Force character-wise inclusive motion                                 |

@@ -187,6 +187,8 @@ before it can interrupt. INSERT binds `cancel` to `escape`, `ctrl+[` and
 | `searchPreviewPrev`             | `ctrl+t` | Step the live search preview to the previous match         |
 | `searchNext`                    | `n`      | Repeat the search in the same direction                    |
 | `searchPrev`                    | `N`      | Repeat the search in the opposite direction                |
+| `selectSearchNext`              | `gn`     | Select current/next match; extend Visual selection         |
+| `selectSearchPrev`              | `gN`     | Select current/previous match; extend Visual selection     |
 | `searchWordForward`             | `*`      | Search forward for the word or selection under the cursor  |
 | `searchWordBackward`            | `#`      | Search backward for the word or selection under the cursor |
 | `searchPartialWordForward`      | `g*`     | Search forward for the word or selection, partial matches  |

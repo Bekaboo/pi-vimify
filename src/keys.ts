@@ -100,6 +100,8 @@ export const READER_ACTIONS = [
   "searchBackward",
   "searchNext",
   "searchPrev",
+  "selectSearchNext",
+  "selectSearchPrev",
   "searchPreviewNext",
   "searchPreviewPrev",
   "searchWordForward",

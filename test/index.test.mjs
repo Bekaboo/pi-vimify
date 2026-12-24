@@ -2730,6 +2730,95 @@ describe("vimify", () => {
       });
     });
 
+    test("selectSearchNext and selectSearchPrev select and extend matches in buffer order", () => {
+      const start = {
+        ...createState(["cat cat cat"], 3),
+        cursor: { row: 0, col: 1 },
+        searchQuery: "cat",
+        searchForward: false,
+      };
+      const selected = runAll(start, "selectSearchNext");
+      assert.equal(selected.mode, "visual");
+      assert.deepEqual(selected.anchor, { row: 0, col: 0 });
+      assert.deepEqual(selected.cursor, { row: 0, col: 2 });
+      const extended = runAll(selected, "selectSearchNext");
+      assert.deepEqual(extended.anchor, selected.anchor);
+      assert.deepEqual(extended.cursor, { row: 0, col: 6 });
+      assert.deepEqual(runAll(start, "selectSearchNext", 2).cursor, {
+        row: 0,
+        col: 6,
+      });
+      const backward = runAll(
+        { ...start, cursor: { row: 0, col: 7 } },
+        "selectSearchPrev",
+      );
+      assert.deepEqual(backward.anchor, { row: 0, col: 6 });
+      assert.deepEqual(backward.cursor, { row: 0, col: 4 });
+      assert.deepEqual(runAll(backward, "selectSearchPrev").cursor, {
+        row: 0,
+        col: 0,
+      });
+      assert.deepEqual(
+        runAll({ ...start, cursor: { row: 0, col: 10 } }, "selectSearchNext", 2)
+          .cursor,
+        { row: 0, col: 2 },
+      );
+    });
+
+    test("search match selections respect scope, whole words, case, and soft wraps", () => {
+      const start = {
+        ...createState(["CAT catx ca", "t cat"], 3),
+        breaks: [""],
+        cursor: { row: 0, col: 0 },
+        searchQuery: "cat",
+        searchWholeWord: true,
+        searchScope: {
+          start: { row: 0, col: 4 },
+          end: { row: 1, col: 4 },
+          mode: "visual",
+        },
+      };
+      const selected = runAll(start, "selectSearchNext");
+      assert.deepEqual(selected.anchor, { row: 0, col: 9 });
+      assert.deepEqual(selected.cursor, { row: 1, col: 0 });
+      const missing = runAll(
+        { ...start, searchQuery: "CAT" },
+        "selectSearchNext",
+      );
+      assert.deepEqual(missing.cursor, start.cursor);
+      assert.equal(missing.mode, "normal");
+      assert.equal(missing.effect.type, "notice");
+      const empty = { ...start, searchQuery: null };
+      assert.deepEqual(runAll(empty, "selectSearchNext"), empty);
+      const emoji = runAll(
+        {
+          ...createState(["x \u{1f600}\u{1f600} y"], 3),
+          cursor: { row: 0, col: 0 },
+          searchQuery: "\u{1f600}\u{1f600}",
+        },
+        "selectSearchNext",
+      );
+      assert.deepEqual(emoji.anchor, { row: 0, col: 2 });
+      assert.equal(runAll(emoji, "yank").effect.text, "\u{1f600}\u{1f600}");
+      const dropped = {
+        ...start,
+        lines: ["cat", "dog"],
+        breaks: [" "],
+        searchQuery: " ",
+        searchScope: null,
+      };
+      assert.deepEqual(
+        runAll(dropped, "selectSearchNext").cursor,
+        dropped.cursor,
+      );
+      const first = runAll(
+        { ...start, searchScope: null },
+        "select",
+        "selectSearchPrev",
+      );
+      assert.deepEqual(first.cursor, start.cursor);
+    });
+
     test("searchWordForward searches the word under the cursor, whole words only, without moving first", () => {
       const buffer = ["cat concatenate cat"];
       const start = createState(buffer, { height: 2, follow: false });
@@ -6910,6 +6999,44 @@ describe("vimify", () => {
     }
 
     const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+    test("search match operators edit only the selected match and repeat the change", () => {
+      const at = open();
+      at.type("cat cat cat");
+      at.leave();
+      at.press("lineStart");
+      at.press("searchWordForward");
+      at.press("change");
+      at.press("selectSearchNext");
+      at.type("dog");
+      at.leave();
+      assert.equal(at.text(), "cat dog cat");
+      at.press("repeatChange");
+      assert.equal(at.text(), "cat dog dog");
+      at.press("lineStart");
+      at.press("delete");
+      at.press("selectSearchNext");
+      assert.equal(at.text(), " dog dog");
+      const counted = open();
+      counted.type("cat cat cat");
+      counted.leave();
+      counted.press("lineStart");
+      counted.press("searchWordForward");
+      counted.press("lineStart");
+      counted.press("delete", 2);
+      counted.press("selectSearchNext");
+      assert.equal(counted.text(), "cat  cat");
+      const unicode = open();
+      unicode.type("x \u{1f600} y");
+      unicode.leave();
+      unicode.press("lineStart");
+      unicode.press("searchForward");
+      unicode.type("\u{1f600}");
+      unicode.piPress("tui.input.submit");
+      unicode.press("delete");
+      unicode.press("selectSearchNext");
+      assert.equal(unicode.text(), "x  y");
+    });
 
     test("insert mode stays Pi's own editor", () => {
       const at = open();

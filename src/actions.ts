@@ -19,6 +19,7 @@ import {
   repeatSearch,
   searchWithinSelection,
   searchWord,
+  selectSearchMatch,
 } from "./search.ts";
 import {
   leaveVisual,
@@ -463,6 +464,14 @@ export function runAction(
       const [edge, forward] = SECTION_MOTIONS[action];
       return jumped(state, section(state, edge, forward));
     }
+    case "selectSearchNext":
+    case "selectSearchPrev":
+      return selectSearchMatch(
+        state,
+        effects,
+        action === "selectSearchNext",
+        times,
+      );
     case "searchForward":
     case "searchBackward":
       return openSearch(state, action === "searchForward");

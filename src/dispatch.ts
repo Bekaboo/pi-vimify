@@ -18,7 +18,7 @@ import { jumped } from "./jumplist.ts";
 import type { Action, Keymap, Resolution } from "./keys.ts";
 import { resolveKeys, typedChar } from "./keys.ts";
 import { markChar, markPos, setMark } from "./marks.ts";
-import { handleSearchKey } from "./search.ts";
+import { handleSearchKey, searchMatch } from "./search.ts";
 import { charRange, copyRange, copyRows, linewiseRows } from "./selection.ts";
 import type {
   ActionEffects,
@@ -369,6 +369,18 @@ function handleOperatorKey(
       effects,
       operator.action,
       rowsRange(state.cursor.row, pos.row),
+    );
+  }
+  if (action === "selectSearchNext" || action === "selectSearchPrev") {
+    const hit = searchMatch(moved, action === "selectSearchNext", times);
+    return operate(
+      {
+        ...clearOperator(moved),
+        searchHighlight: hit !== null || moved.searchHighlight,
+      },
+      effects,
+      operator.action,
+      hit,
     );
   }
   if (!MOTIONS.has(action)) return clearOperator(moved);

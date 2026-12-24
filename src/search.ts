@@ -14,7 +14,7 @@ import { typedChar } from "./keys.ts";
 import { leaveVisual, selectedText, selectionBounds } from "./selection.ts";
 import type { ActionEffects, Mode, State } from "./state.ts";
 import { clusterStarts, move } from "./state.ts";
-import type { Bounds, Pos, Range } from "./text.ts";
+import type { Bounds, Pos, Range, TextObject } from "./text.ts";
 import {
   type Breaks,
   clamp,
@@ -22,6 +22,7 @@ import {
   isWordChar,
   type Line,
   lineAt,
+  lineOffset,
   linePos,
   selectionOnRow,
   wordAt,
@@ -211,15 +212,38 @@ export function searchPositions(
   wholeWord = false,
   scope: Bounds | null = null,
 ): Pos[] {
+  return searchMatches(lines, breaks, matcher, wholeWord, scope).map(
+    (hit) => hit.start,
+  );
+}
+
+/** Every match's inclusive bounds across soft wraps. */
+function searchMatches(
+  lines: readonly string[],
+  breaks: Breaks,
+  matcher: SearchMatcher,
+  wholeWord: boolean,
+  scope: Bounds | null,
+  exact = false,
+): TextObject[] {
   const first = clamp(scope?.start.row ?? 0, 0, lines.length - 1);
   const last = clamp(scope?.end.row ?? lines.length - 1, 0, lines.length - 1);
-  const hits: Pos[] = [];
+  const hits: TextObject[] = [];
   for (let row = first; row <= last; ) {
     const line = lineAt(lines, breaks, row);
     for (const hit of findMatches(line.text, matcher, wholeWord)) {
       if (scope !== null && !matchInScope(lines, line, hit, scope)) continue;
       const start = linePos(lines, line, hit.start);
-      if (start.row >= first && start.row <= last) hits.push(start);
+      if (start.row < first || start.row > last) continue;
+      const end = linePos(lines, line, hit.end - 1);
+      // Dropped wrap spaces have no character a visual cursor can select.
+      if (
+        exact &&
+        (lineOffset(line, start) !== hit.start ||
+          lineOffset(line, end) !== hit.end - 1)
+      )
+        continue;
+      hits.push({ start, end, linewise: false });
     }
     row = line.end + 1;
   }
@@ -723,6 +747,79 @@ export function searchWithinSelection(state: State, forward: boolean): State {
   const scope = selectionBounds(state);
   if (scope === null) return state;
   return openSearch(leaveVisual(state), forward, scope);
+}
+
+/**
+ * The current or next search match in buffer order, wrapping for a count.
+ * A visual cursor at the match's far edge advances so repeated selections grow.
+ * Direction is independent of the direction the search prompt used.
+ */
+export function searchMatch(
+  state: State,
+  forward: boolean,
+  count = 1,
+): TextObject | null {
+  const query = state.searchQuery;
+  if (query === null || query === "" || state.lines.length === 0) return null;
+  const hits = searchMatches(
+    state.lines,
+    state.breaks,
+    compileSearch(query, state.smartcase),
+    state.searchWholeWord,
+    state.searchScope,
+    true,
+  );
+  if (hits.length === 0) return null;
+  const visual = state.anchor !== null;
+  const contains = (hit: TextObject): boolean =>
+    comparePos(hit.start, state.cursor) <= 0 &&
+    comparePos(state.cursor, hit.end) <= 0 &&
+    (!visual || comparePos(state.cursor, forward ? hit.end : hit.start) !== 0);
+  let index = hits.findIndex(contains);
+  if (index < 0) {
+    if (forward) {
+      index = hits.findIndex((hit) => comparePos(hit.start, state.cursor) > 0);
+    } else {
+      for (let at = hits.length - 1; at >= 0; at--) {
+        if (comparePos(hits[at].end, state.cursor) < 0) {
+          index = at;
+          break;
+        }
+      }
+    }
+    if (index < 0 && visual && !forward) return null;
+    if (index < 0) index = forward ? 0 : hits.length - 1;
+  }
+  index =
+    (((index + (forward ? count - 1 : 1 - count)) % hits.length) +
+      hits.length) %
+    hits.length;
+  return hits[index];
+}
+
+/** Select a search match, retaining the anchor of an existing visual selection. */
+export function selectSearchMatch(
+  state: State,
+  effects: ActionEffects,
+  forward: boolean,
+  count = 1,
+): State {
+  const hit = searchMatch(state, forward, count);
+  if (hit === null) {
+    if (state.searchQuery !== null && state.anchor === null)
+      effects.notify(patternNotFound(state.searchQuery));
+    return state;
+  }
+  const selected = move(
+    {
+      ...state,
+      mode: "visual",
+      anchor: state.anchor ?? (forward ? hit.start : hit.end),
+      searchHighlight: true,
+    },
+    forward ? hit.end : hit.start,
+  );
+  return { ...selected, following: false };
 }
 
 export function repeatSearch(
